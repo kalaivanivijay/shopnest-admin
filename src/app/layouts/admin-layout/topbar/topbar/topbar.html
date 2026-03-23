@@ -1,0 +1,76 @@
+<header class="topbar">
+
+  <!-- Left: Hamburger + Brand -->
+  <div class="topbar-left">
+    <button class="menu-toggle" (click)="onMenuToggle()">
+      <i class="bi bi-list"></i>
+    </button>
+    <span class="topbar-brand">ShopNest</span>
+  </div>
+
+  <!-- Center: Search (hidden on mobile) -->
+  <div class="topbar-center">
+    <div class="search-box">
+      <i class="bi bi-search search-icon"></i>
+      <input type="text" placeholder="Search orders, products, customers...">
+    </div>
+  </div>
+
+  <!-- Right: Actions -->
+  <div class="topbar-right">
+
+    <!-- Notifications -->
+    <div class="topbar-action" (click)="toggleNotifications()">
+      <button class="icon-btn">
+        <i class="bi bi-bell"></i>
+        <span class="badge">4</span>
+      </button>
+
+      @if (showNotifications) {
+        <div class="dropdown-panel notif-panel">
+          <div class="dropdown-header">
+            <span>Notifications</span>
+            <span class="mark-read">Mark all read</span>
+          </div>
+          @for (n of notifications; track n.id) {
+            <div class="notif-item">
+              <div class="notif-icon" [style.background]="n.color + '20'">
+                <i class="bi" [ngClass]="n.icon" [style.color]="n.color"></i>
+              </div>
+              <div class="notif-body">
+                <p class="notif-text">{{ n.text }}</p>
+                <span class="notif-time">{{ n.time }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Profile -->
+    <div class="topbar-action" (click)="toggleProfile()">
+      <button class="profile-btn">
+        <div class="profile-avatar">A</div>
+        <span class="profile-name">Admin</span>
+        <i class="bi bi-chevron-down profile-chevron"></i>
+      </button>
+
+      @if (showProfile) {
+        <div class="dropdown-panel profile-panel">
+          <div class="profile-dropdown-header">
+            <div class="pd-avatar">A</div>
+            <div>
+              <p class="pd-name">Admin User</p>
+              <p class="pd-email">admin&#64;shopnest.com</p>
+            </div>
+          </div>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" (click)="logout()">
+            <i class="bi bi-box-arrow-right"></i> Logout
+          </button>
+        </div>
+      }
+    </div>
+
+  </div>
+</header>

@@ -1,0 +1,198 @@
+<div class="page-wrapper">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Orders</h1>
+      <p class="page-subtitle">Manage and track all customer orders</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline">
+        <i class="bi bi-download me-2"></i>Export
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="mini-stats">
+    <div class="mini-stat">
+      <span class="mini-stat-value">{{ orders().length }}</span>
+      <span class="mini-stat-label">Total Orders</span>
+    </div>
+    <div class="mini-stat pending">
+      <span class="mini-stat-value">
+        {{ orders().filter(o => o.status === 'pending').length }}
+      </span>
+      <span class="mini-stat-label">Pending</span>
+    </div>
+    <div class="mini-stat processing">
+      <span class="mini-stat-value">
+        {{ orders().filter(o => o.status === 'processing').length }}
+      </span>
+      <span class="mini-stat-label">Processing</span>
+    </div>
+    <div class="mini-stat delivered">
+      <span class="mini-stat-value">
+        {{ orders().filter(o => o.status === 'delivered').length }}
+      </span>
+      <span class="mini-stat-label">Delivered</span>
+    </div>
+    <div class="mini-stat cancelled">
+      <span class="mini-stat-value">
+        {{ orders().filter(o => o.status === 'cancelled').length }}
+      </span>
+      <span class="mini-stat-label">Cancelled</span>
+    </div>
+  </div>
+
+  <!-- Status Tabs -->
+  <div class="status-tabs">
+    @for (tab of statusTabs; track tab.value) {
+      <button
+        class="status-tab"
+        [class.active]="selectedStatus() === tab.value"
+        (click)="onStatusFilter(tab.value)">
+        {{ tab.label }}
+        <span class="tab-count">{{ getStatusCount(tab.value) }}</span>
+      </button>
+    }
+  </div>
+
+  <!-- Search -->
+  <div class="search-card">
+    <div class="search-wrapper">
+      <i class="bi bi-search search-icon"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by order number, customer name or email..."
+        [value]="searchQuery()"
+        (input)="onSearch($any($event.target).value)">
+      @if (searchQuery()) {
+        <button class="clear-search" (click)="onSearch('')">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="table-card">
+
+    @if (isLoading()) {
+      <div class="table-loading">
+        @for (i of [1,2,3,4,5]; track i) {
+          <div class="skeleton-row"></div>
+        }
+      </div>
+    }
+
+    @if (!isLoading()) {
+      @if (filteredOrders().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="bi bi-bag-x"></i>
+          </div>
+          <h5>No Orders Found</h5>
+          <p>Try adjusting your search or filter</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (order of paginatedOrders(); track order.id) {
+                <tr>
+                  <td>
+                    <span class="order-number">{{ order.orderNumber }}</span>
+                  </td>
+                  <td>
+                    <div class="customer-cell">
+                      <div class="customer-avatar">
+                        {{ order.customerName.charAt(0) }}
+                      </div>
+                      <div class="customer-info">
+                        <span class="customer-name">{{ order.customerName }}</span>
+                        <span class="customer-email">{{ order.customerEmail }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="items-count">
+                      {{ order.items.length }}
+                      {{ order.items.length === 1 ? 'item' : 'items' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="order-total">${{ order.total.toFixed(2) }}</span>
+                  </td>
+                  <td>
+                    <span class="payment-badge"
+                          [ngClass]="getPaymentStatusClass(order.paymentStatus)">
+                      {{ order.paymentStatus }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="status-badge"
+                          [ngClass]="getOrderStatusClass(order.status)">
+                      {{ order.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="date-text">{{ order.createdAt }}</span>
+                  </td>
+                  <td>
+                    <a [routerLink]="['/admin/orders', order.id]"
+                       class="view-btn">
+                      <i class="bi bi-eye me-1"></i>View
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-wrapper">
+          <span class="pagination-info">
+            Showing {{ (currentPage() - 1) * itemsPerPage + 1 }}
+            to {{ Math.min(currentPage() * itemsPerPage, filteredOrders().length) }}
+            of {{ filteredOrders().length }} orders
+          </span>
+          <div class="pagination">
+            <button class="page-btn"
+                    [disabled]="currentPage() === 1"
+                    (click)="onPageChange(currentPage() - 1)">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            @for (page of pageNumbers(); track page) {
+              <button class="page-btn"
+                      [class.active]="page === currentPage()"
+                      (click)="onPageChange(page)">
+                {{ page }}
+              </button>
+            }
+            <button class="page-btn"
+                    [disabled]="currentPage() === totalPages()"
+                    (click)="onPageChange(currentPage() + 1)">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+</div>

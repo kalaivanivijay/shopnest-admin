@@ -1,0 +1,123 @@
+<div class="tracking-page">
+
+  <!-- Header (no change) -->
+  <div class="tracking-header">
+    <div class="tracking-header-container">
+      <a routerLink="/" class="back-btn">
+        <i class="bi bi-arrow-left"></i> Back to Home
+      </a>
+      <div class="header-info">
+        <h1 class="tracking-title">Track Your Order</h1>
+        @if (order()) {
+          <span class="order-badge">{{ order()!.orderId }}</span>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (order()) {
+    <div class="tracking-container">
+
+      <!-- Order Info Bar (no change) -->
+      <div class="order-info-bar">
+        <div class="info-item">
+          <i class="bi bi-truck"></i>
+          <div>
+            <span class="info-label">Vehicle</span>
+            <span class="info-value">{{ order()!.vehicleNumber }}</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <i class="bi bi-person-fill"></i>
+          <div>
+            <span class="info-label">Driver</span>
+            <span class="info-value">{{ order()!.driverName }}</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <i class="bi bi-clock"></i>
+          <div>
+            <span class="info-label">ETA</span>
+            <span class="info-value eta">{{ order()!.estimatedTime }}</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <i class="bi bi-geo-alt-fill"></i>
+          <div>
+            <span class="info-label">Delivering To</span>
+            <span class="info-value">{{ order()!.customerAddress }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW: Deviation alert banner — shown when car goes off route -->
+      @if (deviationAlert()) {
+        <div class="deviation-alert">
+          <div class="deviation-alert-left">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ deviationAlert() }}</span>
+          </div>
+          <!-- NEW: Dismiss button — clears alert -->
+          <button class="deviation-dismiss" (click)="dismissAlert()">
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+      }
+
+      <!-- Map (no change) -->
+      <div class="map-wrapper">
+        <div id="tracking-map"></div>
+
+        <!-- Map Legend (no change) -->
+        <div class="map-legend">
+          <div class="legend-item">
+            <div class="legend-dot warehouse"></div>
+            <span>Warehouse (Start)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot vehicle"></div>
+            <span>Delivery Vehicle</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot customer"></div>
+            <span>Your Address</span>
+          </div>
+        </div>
+
+        <!-- Live Badge — only when shipped (no change) -->
+        @if (order()!.status === 'shipped') {
+          <div class="live-badge">
+            <span class="live-dot"></span> LIVE
+          </div>
+        }
+      </div>
+
+      <!-- Status Timeline (no change) -->
+      <div class="status-timeline">
+        <h3 class="timeline-title">Order Status</h3>
+        <div class="timeline-steps">
+          @for (step of statusSteps(); track step.key) {
+            <div class="timeline-step"
+                 [class.completed]="step.completed"
+                 [class.active]="step.active">
+              <div class="step-icon">
+                <i class="bi" [ngClass]="step.icon"></i>
+              </div>
+              <div class="step-info">
+                <span class="step-label">{{ step.label }}</span>
+                <span class="step-time">{{ step.time }}</span>
+              </div>
+              <div class="step-check">
+                @if (step.completed) {
+                  <i class="bi bi-check-lg"></i>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+    </div>
+  }
+
+</div>

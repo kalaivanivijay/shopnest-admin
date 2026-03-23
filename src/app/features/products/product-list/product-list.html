@@ -1,0 +1,250 @@
+<div class="page-wrapper">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Products</h1>
+      <p class="page-subtitle">Manage your product catalog</p>
+    </div>
+    <div class="header-actions">
+      <a routerLink="/admin/products/categories" class="btn-outline">
+        <i class="bi bi-tags me-2"></i>Categories
+      </a>
+      <a routerLink="/admin/products/add" class="btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>Add Product
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="mini-stats">
+    <div class="mini-stat">
+      <span class="mini-stat-value">{{ products().length }}</span>
+      <span class="mini-stat-label">Total Products</span>
+    </div>
+    <div class="mini-stat">
+      <span class="mini-stat-value">
+        {{ products().filter(p => p.status === 'active').length }}
+      </span>
+      <span class="mini-stat-label">Active</span>
+    </div>
+    <div class="mini-stat">
+      <span class="mini-stat-value">
+        {{ products().filter(p => p.stock === 0).length }}
+      </span>
+      <span class="mini-stat-label">Out of Stock</span>
+    </div>
+    <div class="mini-stat">
+      <span class="mini-stat-value">
+        {{ products().filter(p => p.stock > 0 && p.stock <= 10).length }}
+      </span>
+      <span class="mini-stat-label">Low Stock</span>
+    </div>
+  </div>
+
+  <!-- Filters & Search -->
+  <div class="filters-card">
+    <div class="search-wrapper">
+      <i class="bi bi-search search-icon"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by name, SKU or category..."
+        [value]="searchQuery()"
+        (input)="onSearch($any($event.target).value)">
+      @if (searchQuery()) {
+        <button class="clear-search" (click)="onSearch('')">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      }
+    </div>
+
+    <div class="filters-right">
+      <select class="filter-select"
+              [value]="selectedCategory()"
+              (change)="onCategoryFilter($any($event.target).value)">
+        <option value="">All Categories</option>
+        @for (cat of categories(); track cat.id) {
+          <option [value]="cat.name">{{ cat.name }}</option>
+        }
+      </select>
+
+      <select class="filter-select"
+              [value]="selectedStatus()"
+              (change)="onStatusFilter($any($event.target).value)">
+        <option value="">All Status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+        <option value="draft">Draft</option>
+      </select>
+
+      @if (searchQuery() || selectedCategory() || selectedStatus()) {
+        <button class="btn-clear-all" (click)="clearFilters()">
+          <i class="bi bi-x-circle me-1"></i>Clear All
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Products Table -->
+  <div class="table-card">
+
+    <!-- Loading -->
+    @if (isLoading()) {
+      <div class="table-loading">
+        @for (i of [1,2,3,4,5]; track i) {
+          <div class="skeleton-row"></div>
+        }
+      </div>
+    }
+
+    <!-- Table -->
+    @if (!isLoading()) {
+      @if (filteredProducts().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="bi bi-box-seam"></i>
+          </div>
+          <h5>No Products Found</h5>
+          <p>Try adjusting your search or filter criteria</p>
+          <button class="btn-primary" (click)="clearFilters()">
+            Clear Filters
+          </button>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 50px">
+                  <input type="checkbox" class="form-check-input">
+                </th>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of paginatedProducts(); track product.id) {
+                <tr>
+                  <td>
+                    <input type="checkbox" class="form-check-input">
+                  </td>
+                  <td>
+                    <div class="product-cell">
+                      <div class="product-image">
+                        <i class="bi bi-image"></i>
+                      </div>
+                      <div class="product-info">
+                        <span class="product-name">{{ product.name }}</span>
+                        <span class="product-desc">
+                          {{ product.description | slice:0:40 }}...
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="sku-text">{{ product.sku }}</span>
+                  </td>
+                  <td>
+                    <span class="category-tag">{{ product.category }}</span>
+                  </td>
+                  <td>
+                    <div class="price-cell">
+                      @if (product.salePrice) {
+                        <span class="sale-price">${{ product.salePrice }}</span>
+                        <span class="original-price">${{ product.price }}</span>
+                      } @else {
+                        <span class="regular-price">${{ product.price }}</span>
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    <span class="stock-badge" [ngClass]="getStockClass(product.stock)">
+                      {{ product.stock === 0 ? 'Out' : product.stock }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="status-badge" [ngClass]="getStatusClass(product.status)">
+                      {{ product.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="action-btns">
+                      <a [routerLink]="['/admin/products/edit', product.id]"
+                         class="action-btn edit-btn" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                      </a>
+                      <button class="action-btn delete-btn"
+                              (click)="confirmDelete(product)" title="Delete">
+                        <i class="bi bi-trash3"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-wrapper">
+          <span class="pagination-info">
+            Showing {{ (currentPage() - 1) * itemsPerPage + 1 }}
+            to {{ Math.min(currentPage() * itemsPerPage, filteredProducts().length) }}
+            of {{ filteredProducts().length }} products
+          </span>
+          <div class="pagination">
+            <button class="page-btn"
+                    [disabled]="currentPage() === 1"
+                    (click)="onPageChange(currentPage() - 1)">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            @for (page of pageNumbers(); track page) {
+              <button class="page-btn"
+                      [class.active]="page === currentPage()"
+                      (click)="onPageChange(page)">
+                {{ page }}
+              </button>
+            }
+            <button class="page-btn"
+                    [disabled]="currentPage() === totalPages()"
+                    (click)="onPageChange(currentPage() + 1)">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  @if (showDeleteModal()) {
+    <div class="modal-overlay" (click)="onDeleteCancelled()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <div class="modal-icon-wrapper danger">
+          <i class="bi bi-trash3-fill"></i>
+        </div>
+        <h5 class="modal-title">Delete Product?</h5>
+        <p class="modal-message">
+          Are you sure you want to delete
+          <strong>"{{ productToDelete()?.name }}"</strong>?
+          This action cannot be undone.
+        </p>
+        <div class="modal-actions">
+          <button class="btn-outline" (click)="onDeleteCancelled()">
+            Cancel
+          </button>
+          <button class="btn-danger" (click)="onDeleteConfirmed()">
+            <i class="bi bi-trash3 me-2"></i>Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

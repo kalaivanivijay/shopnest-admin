@@ -1,0 +1,94 @@
+  // .toast { min-width: 280px; border-radius: 10px; }
+
+  .toast-wrapper {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 360px;
+  width: 100%;
+
+  @media (max-width: 480px) {
+    top: 1rem;
+    right: 1rem;
+    left: 1rem;
+    max-width: 100%;
+  }
+}
+
+.toast-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+  animation: slideInRight 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: 1px solid transparent;
+
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(100px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+}
+
+.toast-success {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  .toast-icon { color: #22c55e; }
+  .toast-message { color: #14532d; }
+}
+
+.toast-error {
+  background: #fff5f5;
+  border-color: #fecaca;
+  .toast-icon { color: #ef4444; }
+  .toast-message { color: #7f1d1d; }
+}
+
+.toast-warning {
+  background: #fffbeb;
+  border-color: #fde68a;
+  .toast-icon { color: #f59e0b; }
+  .toast-message { color: #78350f; }
+}
+
+.toast-info {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  .toast-icon { color: #3b82f6; }
+  .toast-message { color: #1e3a5f; }
+}
+
+.toast-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.toast-message {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.toast-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: none;
+  background: rgba(0,0,0,0.06);
+  color: #64748b;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+
+  &:hover { background: rgba(0,0,0,0.12); color: #1e293b; }
+}

@@ -1,0 +1,403 @@
+<div class="checkout-page">
+
+  <!-- Order Placed Success -->
+  @if (orderPlaced()) {
+    <div class="success-screen">
+      <div class="success-card">
+        <div class="success-icon">
+          <i class="bi bi-check-lg"></i>
+        </div>
+        <h1 class="success-title">Order Placed! 🎉</h1>
+        <p class="success-sub">Thank you for your purchase. Your order has been confirmed.</p>
+        <div class="order-number-box">
+          <span class="on-label">Order Number</span>
+          <span class="on-value">#ORD-001</span>
+        </div>
+        <p class="success-msg">
+          A confirmation email has been sent to your email address.
+          Your order will be delivered within 3-5 business days.
+        </p>
+        <div class="success-actions">
+          <a routerLink="/" class="btn-go-home">
+            <i class="bi bi-house"></i> Back to Home
+          </a>
+          <a routerLink="/track/ORD-001" class="btn-track-order">
+            <i class="bi bi-geo-alt-fill"></i> Track Order
+          </a>
+          <a routerLink="/products" class="btn-shop-more">
+            <i class="bi bi-bag"></i> Shop More
+          </a>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (!orderPlaced()) {
+
+    <!-- Header -->
+    <div class="checkout-header">
+      <div class="checkout-header-container">
+        <a routerLink="/" class="checkout-logo">
+          <div class="logo-icon"><i class="bi bi-shop-window"></i></div>
+          <span>ShopNest</span>
+        </a>
+        <div class="header-secure">
+          <i class="bi bi-shield-lock-fill"></i>
+          <span>Secure Checkout</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Steps Progress -->
+    <div class="steps-bar">
+      <div class="steps-container">
+        @for (step of steps; track step.number) {
+          <div class="step-item"
+               [class.active]="currentStep() === step.number"
+               [class.completed]="currentStep() > step.number">
+            <div class="step-circle">
+              @if (currentStep() > step.number) {
+                <i class="bi bi-check-lg"></i>
+              } @else {
+                {{ step.number }}
+              }
+            </div>
+            <span class="step-label">{{ step.label }}</span>
+          </div>
+          @if (step.number < steps.length) {
+            <div class="step-line" [class.completed]="currentStep() > step.number"></div>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="checkout-container">
+      <div class="checkout-layout">
+
+        <!-- Left: Forms -->
+        <div class="checkout-forms">
+
+          <!-- Step 1: Shipping -->
+          @if (currentStep() === 1) {
+            <div class="form-card">
+              <div class="form-card-header">
+                <i class="bi bi-truck"></i>
+                <h2>Shipping Information</h2>
+              </div>
+
+              <form [formGroup]="shippingForm" class="checkout-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>First Name *</label>
+                    <input type="text" formControlName="firstName" placeholder="John"
+                           [class.error]="isFieldInvalid(shippingForm, 'firstName')">
+                    @if (isFieldInvalid(shippingForm, 'firstName')) {
+                      <span class="field-error">First name is required</span>
+                    }
+                  </div>
+                  <div class="form-group">
+                    <label>Last Name *</label>
+                    <input type="text" formControlName="lastName" placeholder="Doe"
+                           [class.error]="isFieldInvalid(shippingForm, 'lastName')">
+                    @if (isFieldInvalid(shippingForm, 'lastName')) {
+                      <span class="field-error">Last name is required</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" formControlName="email" placeholder="john@example.com"
+                           [class.error]="isFieldInvalid(shippingForm, 'email')">
+                    @if (isFieldInvalid(shippingForm, 'email')) {
+                      <span class="field-error">Valid email is required</span>
+                    }
+                  </div>
+                  <div class="form-group">
+                    <label>Phone Number *</label>
+                    <input type="tel" formControlName="phone" placeholder="+1 (555) 000-0000"
+                           [class.error]="isFieldInvalid(shippingForm, 'phone')">
+                    @if (isFieldInvalid(shippingForm, 'phone')) {
+                      <span class="field-error">Phone number is required</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="form-group full">
+                  <label>Street Address *</label>
+                  <input type="text" formControlName="address" placeholder="123 Main Street"
+                         [class.error]="isFieldInvalid(shippingForm, 'address')">
+                  @if (isFieldInvalid(shippingForm, 'address')) {
+                    <span class="field-error">Address is required</span>
+                  }
+                </div>
+
+                <div class="form-row three-col">
+                  <div class="form-group">
+                    <label>City *</label>
+                    <input type="text" formControlName="city" placeholder="New York"
+                           [class.error]="isFieldInvalid(shippingForm, 'city')">
+                  </div>
+                  <div class="form-group">
+                    <label>State *</label>
+                    <input type="text" formControlName="state" placeholder="NY"
+                           [class.error]="isFieldInvalid(shippingForm, 'state')">
+                  </div>
+                  <div class="form-group">
+                    <label>ZIP Code *</label>
+                    <input type="text" formControlName="zipCode" placeholder="10001"
+                           [class.error]="isFieldInvalid(shippingForm, 'zipCode')">
+                  </div>
+                </div>
+
+                <!-- Shipping Method -->
+                <div class="shipping-methods">
+                  <h4>Shipping Method</h4>
+                  <div class="shipping-options">
+                    <label class="shipping-option selected">
+                      <input type="radio" name="shipping" checked>
+                      <div class="so-info">
+                        <span class="so-name">Free Shipping</span>
+                        <span class="so-time">5-7 business days</span>
+                      </div>
+                      <span class="so-price free">FREE</span>
+                    </label>
+                    <label class="shipping-option">
+                      <input type="radio" name="shipping">
+                      <div class="so-info">
+                        <span class="so-name">Express Shipping</span>
+                        <span class="so-time">2-3 business days</span>
+                      </div>
+                      <span class="so-price">$12.99</span>
+                    </label>
+                    <label class="shipping-option">
+                      <input type="radio" name="shipping">
+                      <div class="so-info">
+                        <span class="so-name">Overnight Shipping</span>
+                        <span class="so-time">Next business day</span>
+                      </div>
+                      <span class="so-price">$24.99</span>
+                    </label>
+                  </div>
+                </div>
+
+              </form>
+            </div>
+          }
+
+          <!-- Step 2: Payment -->
+          @if (currentStep() === 2) {
+            <div class="form-card">
+              <div class="form-card-header">
+                <i class="bi bi-credit-card"></i>
+                <h2>Payment Method</h2>
+              </div>
+
+              <div class="payment-tabs">
+                <button class="pay-tab" [class.active]="selectedPayment() === 'card'"
+                        (click)="setPayment('card')">
+                  <i class="bi bi-credit-card"></i> Credit Card
+                </button>
+                <button class="pay-tab" [class.active]="selectedPayment() === 'paypal'"
+                        (click)="setPayment('paypal')">
+                  <i class="bi bi-paypal"></i> PayPal
+                </button>
+                <button class="pay-tab" [class.active]="selectedPayment() === 'cod'"
+                        (click)="setPayment('cod')">
+                  <i class="bi bi-cash"></i> Cash on Delivery
+                </button>
+              </div>
+
+              @if (selectedPayment() === 'card') {
+                <form [formGroup]="paymentForm" class="checkout-form">
+                  <div class="form-group full">
+                    <label>Card Number *</label>
+                    <div class="card-input-wrap">
+                      <input type="text" formControlName="cardNumber"
+                             placeholder="1234 5678 9012 3456" maxlength="19">
+                      <div class="card-icons">
+                        <span class="card-icon">VISA</span>
+                        <span class="card-icon">MC</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group full">
+                    <label>Cardholder Name *</label>
+                    <input type="text" formControlName="cardName" placeholder="John Doe">
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Expiry Date *</label>
+                      <input type="text" formControlName="expiry" placeholder="MM/YY" maxlength="5">
+                    </div>
+                    <div class="form-group">
+                      <label>CVV *</label>
+                      <input type="text" formControlName="cvv" placeholder="123" maxlength="4">
+                    </div>
+                  </div>
+                </form>
+              }
+
+              @if (selectedPayment() === 'paypal') {
+                <div class="paypal-section">
+                  <div class="paypal-logo">
+                    <i class="bi bi-paypal"></i>
+                    <span>PayPal</span>
+                  </div>
+                  <p>You will be redirected to PayPal to complete your payment securely.</p>
+                  <div class="paypal-secure">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Your financial info is never shared with ShopNest</span>
+                  </div>
+                </div>
+              }
+
+              @if (selectedPayment() === 'cod') {
+                <div class="cod-section">
+                  <div class="cod-icon">
+                    <i class="bi bi-cash-stack"></i>
+                  </div>
+                  <h4>Cash on Delivery</h4>
+                  <p>Pay with cash when your order is delivered to your doorstep.</p>
+                  <div class="cod-note">
+                    <i class="bi bi-info-circle"></i>
+                    <span>Extra $2.00 COD handling fee will be added</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Step 3: Review -->
+          @if (currentStep() === 3) {
+            <div class="form-card">
+              <div class="form-card-header">
+                <i class="bi bi-clipboard-check"></i>
+                <h2>Review Your Order</h2>
+              </div>
+
+              <div class="review-section">
+                <div class="review-section-header">
+                  <h4><i class="bi bi-truck"></i> Shipping To</h4>
+                  <button class="edit-btn" (click)="currentStep.set(1)">Edit</button>
+                </div>
+                <div class="review-info">
+                  <p>{{ shippingForm.value.firstName }} {{ shippingForm.value.lastName }}</p>
+                  <p>{{ shippingForm.value.address }}</p>
+                  <p>{{ shippingForm.value.city }}, {{ shippingForm.value.state }} {{ shippingForm.value.zipCode }}</p>
+                  <p>{{ shippingForm.value.email }}</p>
+                </div>
+              </div>
+
+              <div class="review-section">
+                <div class="review-section-header">
+                  <h4><i class="bi bi-credit-card"></i> Payment</h4>
+                  <button class="edit-btn" (click)="currentStep.set(2)">Edit</button>
+                </div>
+                <div class="review-info">
+                  @if (selectedPayment() === 'card') {
+                    <p>Credit Card ending in •••• {{ paymentForm.value.cardNumber?.slice(-4) || '****' }}</p>
+                  }
+                  @if (selectedPayment() === 'paypal') { <p>PayPal</p> }
+                  @if (selectedPayment() === 'cod') { <p>Cash on Delivery</p> }
+                </div>
+              </div>
+
+              <div class="review-section">
+                <div class="review-section-header">
+                  <h4><i class="bi bi-bag"></i> Items ({{ orderItems.length }})</h4>
+                </div>
+                <div class="review-items">
+                  @for (item of orderItems; track item.name) {
+                    <div class="review-item">
+                      <div class="ri-image"><i class="bi bi-box-seam"></i></div>
+                      <div class="ri-info">
+                        <span class="ri-name">{{ item.name }}</span>
+                        <span class="ri-qty">Qty: {{ item.quantity }}</span>
+                      </div>
+                      <span class="ri-price">${{ (item.price * item.quantity).toFixed(2) }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Navigation Buttons -->
+          <div class="form-navigation">
+            @if (currentStep() > 1) {
+              <button class="btn-prev" (click)="prevStep()">
+                <i class="bi bi-arrow-left"></i> Back
+              </button>
+            } @else {
+              <a routerLink="/cart" class="btn-prev">
+                <i class="bi bi-arrow-left"></i> Back to Cart
+              </a>
+            }
+
+            @if (currentStep() < 3) {
+              <button class="btn-next" (click)="nextStep()">
+                Continue <i class="bi bi-arrow-right"></i>
+              </button>
+            } @else {
+              <button class="btn-place-order" (click)="placeOrder()"
+                      [disabled]="isProcessing()">
+                @if (isProcessing()) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  Processing...
+                } @else {
+                  <i class="bi bi-lock-fill"></i> Place Order — ${{ total().toFixed(2) }}
+                }
+              </button>
+            }
+          </div>
+
+        </div>
+
+        <!-- Right: Order Summary -->
+        <div class="checkout-summary">
+          <h3 class="summary-title">Order Summary</h3>
+          <div class="summary-items">
+            @for (item of orderItems; track item.name) {
+              <div class="summary-item">
+                <div class="si-image"><i class="bi bi-box-seam"></i></div>
+                <div class="si-info">
+                  <span class="si-name">{{ item.name }}</span>
+                  <span class="si-qty">× {{ item.quantity }}</span>
+                </div>
+                <span class="si-price">${{ (item.price * item.quantity).toFixed(2) }}</span>
+              </div>
+            }
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-rows">
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span>${{ subtotal().toFixed(2) }}</span>
+            </div>
+            <div class="summary-row">
+              <span>Shipping</span>
+              <span class="free-text">Free</span>
+            </div>
+            <div class="summary-row">
+              <span>Tax (8%)</span>
+              <span>${{ tax().toFixed(2) }}</span>
+            </div>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-total">
+            <span>Total</span>
+            <span>${{ total().toFixed(2) }}</span>
+          </div>
+          <div class="summary-secure">
+            <i class="bi bi-shield-check"></i>
+            <span>SSL Encrypted & Secure</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>

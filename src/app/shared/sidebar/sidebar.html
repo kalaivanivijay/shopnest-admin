@@ -1,0 +1,94 @@
+<aside class="sidebar" [class.collapsed]="isCollapsed">
+
+  <!-- Sidebar Header — No toggle button -->
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <i class="bi bi-shop"></i>
+      </div>
+      <span class="logo-text" *ngIf="!isCollapsed">ShopNest</span>
+    </div>
+       <!-- Simple Toggle Button -->
+    <button class="toggle-btn" (click)="onToggle()">
+      <i class="bi" [ngClass]="isCollapsed ? 'bi-layout-sidebar' : 'bi-layout-sidebar-reverse'"></i>
+    </button>
+
+
+
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+    <ul class="nav-list">
+      @for (item of navItems; track item.route) {
+        <li class="nav-item">
+          <a class="nav-link"
+             [routerLink]="item.route"
+             routerLinkActive="active"
+             [title]="isCollapsed ? item.label : ''"
+             (click)="onNavClick()">
+            <span class="nav-icon">
+              <i [class]="item.icon"></i>
+            </span>
+            <span class="nav-label" *ngIf="!isCollapsed">{{ item.label }}</span>
+            @if (item.badge && !isCollapsed) {
+              <span class="nav-badge">{{ item.badge }}</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <!-- Sidebar Footer -->
+  <div class="sidebar-footer">
+    <button class="view-store-btn"
+            (click)="openStore()"
+            [title]="isCollapsed ? 'View Store' : ''">
+      <i class="bi bi-shop-window"></i>
+      <span *ngIf="!isCollapsed">View Store</span>
+    </button>
+
+    <div class="user-info" *ngIf="!isCollapsed">
+      <div class="user-avatar">
+        <i class="bi bi-person-fill"></i>
+      </div>
+      <div class="user-details">
+        <span class="user-name">{{ authService.currentUser()?.name }}</span>
+        <span class="user-role">{{ authService.currentUser()?.role }}</span>
+      </div>
+    </div>
+
+    <button class="logout-btn"
+            (click)="confirmLogout()"
+            [title]="isCollapsed ? 'Logout' : ''">
+      <i class="bi bi-box-arrow-right"></i>
+      <span *ngIf="!isCollapsed">Logout</span>
+    </button>
+  </div>
+
+  <!-- Thin Line Toggle on RIGHT edge -->
+  <div class="sidebar-toggle-line" (click)="onToggle()">
+    <div class="toggle-line-inner">
+      <i class="bi" [ngClass]="isCollapsed ? 'bi-chevron-right' : 'bi-chevron-left'"></i>
+    </div>
+  </div>
+
+</aside>
+
+<!-- Logout Popup -->
+@if (showLogoutPopup()) {
+  <div class="popup-overlay" (click)="cancelLogout()">
+    <div class="popup-card" (click)="$event.stopPropagation()">
+      <div class="popup-icon">
+        <i class="bi bi-box-arrow-right"></i>
+      </div>
+      <h3>Confirm Logout</h3>
+      <p>Are you sure you want to logout from ShopNest?</p>
+      <div class="popup-actions">
+        <button class="btn-cancel" (click)="cancelLogout()">Cancel</button>
+        <button class="btn-confirm" (click)="onLogout()">Yes, Logout</button>
+      </div>
+    </div>
+  </div>
+}

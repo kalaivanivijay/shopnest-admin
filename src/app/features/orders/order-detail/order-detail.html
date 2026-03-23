@@ -1,0 +1,263 @@
+<div class="page-wrapper">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <a routerLink="/admin/orders" class="back-btn">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h1 class="page-title">
+          Order {{ order()?.orderNumber }}
+        </h1>
+        <p class="page-subtitle">{{ order()?.createdAt }}</p>
+      </div>
+    </div>
+    @if (order()) {
+      <div class="header-actions">
+        <button class="btn-outline">
+          <i class="bi bi-printer me-2"></i>Print
+        </button>
+        <button class="btn-primary" (click)="openStatusModal()">
+          <i class="bi bi-pencil me-2"></i>Update Status
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p>Loading order details...</p>
+    </div>
+  }
+
+  <!-- Not Found -->
+  @if (!isLoading() && orderNotFound()) {
+    <div class="not-found-state">
+      <div class="not-found-icon">
+        <i class="bi bi-bag-x"></i>
+      </div>
+      <h5>Order Not Found</h5>
+      <p>The order you are looking for does not exist.</p>
+      <a routerLink="/admin/orders" class="btn-primary">
+        <i class="bi bi-arrow-left me-2"></i>Back to Orders
+      </a>
+    </div>
+  }
+
+  @if (!isLoading() && order()) {
+
+    <!-- Order Progress -->
+    @if (order()!.status !== 'cancelled') {
+      <div class="progress-card">
+        <div class="progress-steps">
+          <div class="progress-step"
+               [class.active]="getProgressStep(order()!.status) >= 1"
+               [class.completed]="getProgressStep(order()!.status) > 1">
+            <div class="step-icon">
+              <i class="bi bi-clock-fill"></i>
+            </div>
+            <span class="step-label">Pending</span>
+          </div>
+          <div class="progress-line"
+               [class.active]="getProgressStep(order()!.status) >= 2"></div>
+          <div class="progress-step"
+               [class.active]="getProgressStep(order()!.status) >= 2"
+               [class.completed]="getProgressStep(order()!.status) > 2">
+            <div class="step-icon">
+              <i class="bi bi-gear-fill"></i>
+            </div>
+            <span class="step-label">Processing</span>
+          </div>
+          <div class="progress-line"
+               [class.active]="getProgressStep(order()!.status) >= 3"></div>
+          <div class="progress-step"
+               [class.active]="getProgressStep(order()!.status) >= 3"
+               [class.completed]="getProgressStep(order()!.status) > 3">
+            <div class="step-icon">
+              <i class="bi bi-truck"></i>
+            </div>
+            <span class="step-label">Shipped</span>
+          </div>
+          <div class="progress-line"
+               [class.active]="getProgressStep(order()!.status) >= 4"></div>
+          <div class="progress-step"
+               [class.active]="getProgressStep(order()!.status) >= 4">
+            <div class="step-icon">
+              <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <span class="step-label">Delivered</span>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Main Grid -->
+    <div class="detail-grid">
+
+      <!-- Left Column -->
+      <div class="detail-left">
+
+        <!-- Order Items -->
+        <div class="detail-card">
+          <div class="card-header">
+            <h5>Order Items</h5>
+            <span class="item-count">
+              {{ order()!.items.length }}
+              {{ order()!.items.length === 1 ? 'item' : 'items' }}
+            </span>
+          </div>
+          <div class="card-body">
+            @for (item of order()!.items; track item.productId) {
+              <div class="order-item">
+                <div class="item-image">
+                  <i class="bi bi-box-seam"></i>
+                </div>
+                <div class="item-info">
+                  <span class="item-name">{{ item.productName }}</span>
+                  <span class="item-qty">Qty: {{ item.quantity }}</span>
+                </div>
+                <div class="item-price">
+                  <span class="item-total">${{ item.total.toFixed(2) }}</span>
+                  <span class="item-unit">${{ item.price.toFixed(2) }} each</span>
+                </div>
+              </div>
+            }
+          </div>
+          <!-- Order Summary -->
+          <div class="order-summary">
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span>${{ order()!.subtotal.toFixed(2) }}</span>
+            </div>
+            <div class="summary-row">
+              <span>Shipping</span>
+              <span>${{ order()!.shipping.toFixed(2) }}</span>
+            </div>
+            <div class="summary-row">
+              <span>Tax</span>
+              <span>${{ order()!.tax.toFixed(2) }}</span>
+            </div>
+            <div class="summary-row total-row">
+              <span>Total</span>
+              <span>${{ order()!.total.toFixed(2) }}</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column -->
+      <div class="detail-right">
+
+        <!-- Order Status -->
+        <div class="detail-card">
+          <div class="card-header">
+            <h5>Order Status</h5>
+          </div>
+          <div class="card-body">
+            <div class="status-display">
+              <span class="status-badge-lg"
+                    [ngClass]="getOrderStatusClass(order()!.status)">
+                {{ order()!.status }}
+              </span>
+              <div class="payment-info">
+                <span class="payment-label">Payment</span>
+                <span class="payment-badge"
+                      [ngClass]="getPaymentStatusClass(order()!.paymentStatus)">
+                  {{ order()!.paymentStatus }}
+                </span>
+              </div>
+            </div>
+            <div class="payment-method">
+              <i class="bi bi-credit-card me-2"></i>
+              {{ order()!.paymentMethod }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Info -->
+        <div class="detail-card">
+          <div class="card-header">
+            <h5>Customer</h5>
+            <a [routerLink]="['/admin/customers', order()!.customerId]"
+               class="view-link">
+              View Profile
+            </a>
+          </div>
+          <div class="card-body">
+            <div class="customer-profile">
+              <div class="customer-avatar-lg">
+                {{ order()!.customerName.charAt(0) }}
+              </div>
+              <div>
+                <p class="customer-name-lg">{{ order()!.customerName }}</p>
+                <p class="customer-email-lg">{{ order()!.customerEmail }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shipping Address -->
+        <div class="detail-card">
+          <div class="card-header">
+            <h5>Shipping Address</h5>
+          </div>
+          <div class="card-body">
+            <div class="address-block">
+              <i class="bi bi-geo-alt-fill address-icon"></i>
+              <div class="address-text">
+                <p>{{ order()!.shippingAddress.street }}</p>
+                <p>{{ order()!.shippingAddress.city }},
+                   {{ order()!.shippingAddress.state }}
+                   {{ order()!.shippingAddress.zipCode }}</p>
+                <p>{{ order()!.shippingAddress.country }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    @if (showStatusModal()) {
+      <div class="modal-overlay" (click)="closeStatusModal()">
+        <div class="modal-box" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <h5>Update Order Status</h5>
+            <button class="modal-close" (click)="closeStatusModal()">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <p class="modal-desc">
+              Select new status for order
+              <strong>{{ order()!.orderNumber }}</strong>
+            </p>
+            <div class="status-grid">
+              @for (status of orderStatuses; track status.value) {
+                <button
+                  class="status-option-btn"
+                  [class.selected]="selectedStatus() === status.value"
+                  [style.--status-color]="status.color"
+                  (click)="onStatusUpdate(status.value)">
+                  <i class="bi" [ngClass]="status.icon"
+                     [style.color]="status.color"></i>
+                  <span>{{ status.label }}</span>
+                  @if (selectedStatus() === status.value) {
+                    <i class="bi bi-check-circle-fill check-icon"></i>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+  }
+
+</div>

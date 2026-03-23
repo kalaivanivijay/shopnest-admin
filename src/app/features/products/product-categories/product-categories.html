@@ -1,0 +1,303 @@
+<div class="page-wrapper">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <a routerLink="/admin/products" class="back-btn">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h1 class="page-title">Product Categories</h1>
+        <p class="page-subtitle">Manage your product categories</p>
+      </div>
+    </div>
+    <button class="btn-primary" (click)="openAddModal()">
+      <i class="bi bi-plus-lg me-2"></i>Add Category
+    </button>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="mini-stats">
+    <div class="mini-stat">
+      <span class="mini-stat-value">{{ categories().length }}</span>
+      <span class="mini-stat-label">Total Categories</span>
+    </div>
+    <div class="mini-stat">
+      <span class="mini-stat-value">
+        {{ categories().filter(c => c.status === 'active').length }}
+      </span>
+      <span class="mini-stat-label">Active</span>
+    </div>
+    <div class="mini-stat">
+      <span class="mini-stat-value">
+        {{ categories().reduce((sum, c) => sum + c.productCount, 0) }}
+      </span>
+      <span class="mini-stat-label">Total Products</span>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-card">
+    <div class="search-wrapper">
+      <i class="bi bi-search search-icon"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search categories..."
+        [value]="searchQuery()"
+        (input)="onSearch($any($event.target).value)">
+    </div>
+  </div>
+
+  <!-- Categories Table -->
+  <div class="table-card">
+
+    @if (isLoading()) {
+      <div class="table-loading">
+        @for (i of [1,2,3,4,5]; track i) {
+          <div class="skeleton-row"></div>
+        }
+      </div>
+    }
+
+    @if (!isLoading()) {
+      @if (filteredCategories().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="bi bi-tags"></i>
+          </div>
+          <h5>No Categories Found</h5>
+          <p>Add your first category to get started</p>
+          <button class="btn-primary" (click)="openAddModal()">
+            <i class="bi bi-plus-lg me-2"></i>Add Category
+          </button>
+        </div>
+      } @else {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Category Name</th>
+              <th>Slug</th>
+              <th>Description</th>
+              <th>Products</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cat of filteredCategories(); track cat.id) {
+              <tr>
+                <td>
+                  <span class="row-number">{{ $index + 1 }}</span>
+                </td>
+                <td>
+                  <div class="category-cell">
+                    <div class="category-icon">
+                      <i class="bi bi-tag-fill"></i>
+                    </div>
+                    <span class="category-name">{{ cat.name }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="slug-text">{{ cat.slug }}</span>
+                </td>
+                <td>
+                  <span class="desc-text">
+                    {{ cat.description || '—' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="product-count">{{ cat.productCount }}</span>
+                </td>
+                <td>
+                  <span class="status-badge" [ngClass]="getStatusClass(cat.status)">
+                    {{ cat.status }}
+                  </span>
+                </td>
+                <td>
+                  <div class="action-btns">
+                    <button class="action-btn edit-btn"
+                            (click)="openEditModal(cat)" title="Edit">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="action-btn delete-btn"
+                            (click)="openDeleteModal(cat)" title="Delete"
+                            [disabled]="cat.productCount > 0">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    }
+
+  </div>
+
+  <!-- Add Category Modal -->
+  @if (showAddModal()) {
+    <div class="modal-overlay" (click)="closeModals()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h5>Add New Category</h5>
+          <button class="modal-close" (click)="closeModals()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form [formGroup]="categoryForm">
+
+            <div class="form-group">
+              <label class="form-label required">Category Name</label>
+              <input
+                type="text"
+                formControlName="name"
+                class="form-input"
+                [class.is-invalid]="isFieldInvalid('name')"
+                placeholder="e.g. Electronics">
+              @if (isFieldInvalid('name')) {
+                <span class="field-error">
+                  <i class="bi bi-exclamation-circle"></i>
+                  @if (name?.errors?.['required']) { Name is required }
+                  @if (name?.errors?.['minlength']) { At least 2 characters }
+                </span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Description <span class="optional">(Optional)</span></label>
+              <textarea
+                formControlName="description"
+                class="form-input textarea"
+                placeholder="Category description"
+                rows="3">
+              </textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <div class="status-options">
+                <label class="status-option"
+                       [class.selected]="categoryForm.get('status')?.value === 'active'">
+                  <input type="radio" formControlName="status" value="active" hidden>
+                  <span class="status-dot active-dot"></span>
+                  Active
+                </label>
+                <label class="status-option"
+                       [class.selected]="categoryForm.get('status')?.value === 'inactive'">
+                  <input type="radio" formControlName="status" value="inactive" hidden>
+                  <span class="status-dot inactive-dot"></span>
+                  Inactive
+                </label>
+              </div>
+            </div>
+
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-outline" (click)="closeModals()">Cancel</button>
+          <button class="btn-primary" (click)="onAddConfirmed()">
+            <i class="bi bi-plus-lg me-2"></i>Add Category
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Edit Category Modal -->
+  @if (showEditModal()) {
+    <div class="modal-overlay" (click)="closeModals()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h5>Edit Category</h5>
+          <button class="modal-close" (click)="closeModals()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form [formGroup]="categoryForm">
+
+            <div class="form-group">
+              <label class="form-label required">Category Name</label>
+              <input
+                type="text"
+                formControlName="name"
+                class="form-input"
+                [class.is-invalid]="isFieldInvalid('name')"
+                placeholder="e.g. Electronics">
+              @if (isFieldInvalid('name')) {
+                <span class="field-error">
+                  <i class="bi bi-exclamation-circle"></i>
+                  @if (name?.errors?.['required']) { Name is required }
+                  @if (name?.errors?.['minlength']) { At least 2 characters }
+                </span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <textarea
+                formControlName="description"
+                class="form-input textarea"
+                placeholder="Category description"
+                rows="3">
+              </textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <div class="status-options">
+                <label class="status-option"
+                       [class.selected]="categoryForm.get('status')?.value === 'active'">
+                  <input type="radio" formControlName="status" value="active" hidden>
+                  <span class="status-dot active-dot"></span>
+                  Active
+                </label>
+                <label class="status-option"
+                       [class.selected]="categoryForm.get('status')?.value === 'inactive'">
+                  <input type="radio" formControlName="status" value="inactive" hidden>
+                  <span class="status-dot inactive-dot"></span>
+                  Inactive
+                </label>
+              </div>
+            </div>
+
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-outline" (click)="closeModals()">Cancel</button>
+          <button class="btn-primary" (click)="onEditConfirmed()">
+            <i class="bi bi-check-lg me-2"></i>Update Category
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  @if (showDeleteModal()) {
+    <div class="modal-overlay" (click)="closeModals()">
+      <div class="modal-box small-modal" (click)="$event.stopPropagation()">
+        <div class="modal-icon-wrapper danger">
+          <i class="bi bi-trash3-fill"></i>
+        </div>
+        <h5 class="modal-title">Delete Category?</h5>
+        <p class="modal-message">
+          Are you sure you want to delete
+          <strong>"{{ selectedCategory()?.name }}"</strong>?
+          This action cannot be undone.
+        </p>
+        <div class="modal-actions">
+          <button class="btn-outline" (click)="closeModals()">Cancel</button>
+          <button class="btn-danger" (click)="onDeleteConfirmed()">
+            <i class="bi bi-trash3 me-2"></i>Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

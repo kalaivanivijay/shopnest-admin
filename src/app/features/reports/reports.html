@@ -1,0 +1,335 @@
+<div class="page-wrapper">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Reports & Analytics</h1>
+      <p class="page-subtitle">Track your business performance</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline">
+        <i class="bi bi-download me-2"></i>Export PDF
+      </button>
+      <button class="btn-outline">
+        <i class="bi bi-file-earmark-excel me-2"></i>Export Excel
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p>Loading reports...</p>
+    </div>
+  }
+
+  @if (!isLoading()) {
+
+    <!-- Summary Stats -->
+    <div class="summary-grid">
+      <div class="summary-card primary">
+        <div class="summary-icon">
+          <i class="bi bi-currency-dollar"></i>
+        </div>
+        <div class="summary-info">
+          <span class="summary-label">Total Revenue</span>
+          <span class="summary-value">${{ totalRevenue().toLocaleString() }}</span>
+        </div>
+      </div>
+      <div class="summary-card success">
+        <div class="summary-icon">
+          <i class="bi bi-bag-check-fill"></i>
+        </div>
+        <div class="summary-info">
+          <span class="summary-label">Total Orders</span>
+          <span class="summary-value">{{ totalOrders().toLocaleString() }}</span>
+        </div>
+      </div>
+      <div class="summary-card info">
+        <div class="summary-icon">
+          <i class="bi bi-receipt"></i>
+        </div>
+        <div class="summary-info">
+          <span class="summary-label">Avg Order Value</span>
+          <span class="summary-value">${{ avgOrderValue() }}</span>
+        </div>
+      </div>
+      <div class="summary-card warning">
+        <div class="summary-icon">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="summary-info">
+          <span class="summary-label">Total Customers</span>
+          <span class="summary-value">{{ totalCustomers().toLocaleString() }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-wrapper">
+      @for (tab of tabs; track tab.value) {
+        <button
+          class="tab-btn"
+          [class.active]="activeTab() === tab.value"
+          (click)="setTab(tab.value)">
+          <i class="bi" [ngClass]="tab.icon"></i>
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+
+    <!-- SALES REPORT TAB -->
+    @if (activeTab() === 'sales') {
+      <div class="tab-content">
+
+        <!-- Sales Summary -->
+        <div class="report-grid">
+          <div class="report-card wide-card">
+            <div class="card-header">
+              <div>
+                <h5>Monthly Revenue</h5>
+                <p class="card-subtitle">Revenue breakdown by month</p>
+              </div>
+              <div class="card-summary">
+                <span class="summary-total">
+                  Total: ${{ getTotalSalesRevenue().toLocaleString() }}
+                </span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="horizontal-bars">
+                @for (item of salesData(); track item.month) {
+                  <div class="hbar-item">
+                    <span class="hbar-label">{{ item.month }}</span>
+                    <div class="hbar-wrapper">
+                      <div class="hbar-fill primary-bar"
+                           [style.width.%]="getBarWidth(item.revenue, getMaxRevenue())">
+                      </div>
+                    </div>
+                    <span class="hbar-value">{{ formatRevenue(item.revenue) }}</span>
+                    <span class="hbar-growth"
+                          [ngClass]="item.growth >= 0 ? 'growth-up' : 'growth-down'">
+                      <i class="bi"
+                         [ngClass]="item.growth >= 0 ? 'bi-arrow-up' : 'bi-arrow-down'">
+                      </i>
+                      {{ item.growth >= 0 ? '+' : '' }}{{ item.growth }}%
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Orders Summary -->
+          <div class="report-card">
+            <div class="card-header">
+              <div>
+                <h5>Monthly Orders</h5>
+                <p class="card-subtitle">Orders per month</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="orders-summary">
+                <div class="orders-total-box">
+                  <span class="orders-total-value">
+                    {{ getTotalSalesOrders() }}
+                  </span>
+                  <span class="orders-total-label">Total Orders</span>
+                </div>
+                <div class="orders-mini-list">
+                  @for (item of salesData(); track item.month) {
+                    <div class="orders-mini-item">
+                      <span class="orders-mini-month">{{ item.month }}</span>
+                      <div class="orders-mini-bar-wrapper">
+                        <div class="orders-mini-bar"
+                             [style.width.%]="getBarWidth(item.orders, 250)">
+                        </div>
+                      </div>
+                      <span class="orders-mini-value">{{ item.orders }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    }
+
+    <!-- PRODUCTS REPORT TAB -->
+    @if (activeTab() === 'products') {
+      <div class="tab-content">
+        <div class="report-card">
+          <div class="card-header">
+            <div>
+              <h5>Product Performance</h5>
+              <p class="card-subtitle">Top selling products by revenue</p>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Product Name</th>
+                  <th>Category</th>
+                  <th>Units Sold</th>
+                  <th>Revenue</th>
+                  <th>Performance</th>
+                  <th>Trend</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (product of productData(); track product.name) {
+                  <tr>
+                    <td>
+                      <span class="rank-badge">{{ $index + 1 }}</span>
+                    </td>
+                    <td>
+                      <span class="product-name-cell">{{ product.name }}</span>
+                    </td>
+                    <td>
+                      <span class="category-tag">{{ product.category }}</span>
+                    </td>
+                    <td>
+                      <span class="units-sold">{{ product.sales }}</span>
+                    </td>
+                    <td>
+                      <span class="revenue-cell">
+                        ${{ product.revenue.toLocaleString() }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="perf-bar-wrapper">
+                        <div class="perf-bar"
+                             [style.width.%]="getBarWidth(product.revenue, 100000)">
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="trend-badge"
+                            [ngClass]="product.trend === 'up' ? 'trend-up' : 'trend-down'">
+                        <i class="bi"
+                           [ngClass]="product.trend === 'up' ? 'bi-arrow-up' : 'bi-arrow-down'">
+                        </i>
+                        {{ product.trend === 'up' ? 'Growing' : 'Declining' }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- CUSTOMERS REPORT TAB -->
+    @if (activeTab() === 'customers') {
+      <div class="tab-content">
+        <div class="report-grid">
+
+          <!-- Customer Growth -->
+          <div class="report-card wide-card">
+            <div class="card-header">
+              <div>
+                <h5>Customer Growth</h5>
+                <p class="card-subtitle">New vs returning customers per month</p>
+              </div>
+              <div class="customer-legend">
+                <span class="legend-item">
+                  <span class="legend-dot new-dot"></span> New
+                </span>
+                <span class="legend-item">
+                  <span class="legend-dot returning-dot"></span> Returning
+                </span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="customer-bars">
+                @for (item of customerData(); track item.month) {
+                  <div class="cbar-item">
+                    <span class="cbar-label">{{ item.month }}</span>
+                    <div class="cbar-group">
+                      <div class="cbar-wrapper">
+                        <div class="cbar-fill new-bar"
+                             [style.width.%]="getNewCustomersWidth(item)">
+                        </div>
+                      </div>
+                      <div class="cbar-wrapper">
+                        <div class="cbar-fill returning-bar"
+                             [style.width.%]="getReturningWidth(item)">
+                        </div>
+                      </div>
+                    </div>
+                    <span class="cbar-value">
+                      {{ item.newCustomers + item.returning }}
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Customer Stats Summary -->
+          <div class="report-card">
+            <div class="card-header">
+              <h5>Customer Summary</h5>
+            </div>
+            <div class="card-body">
+              <div class="customer-summary-list">
+                <div class="cs-item">
+                  <div class="cs-icon new-icon">
+                    <i class="bi bi-person-plus-fill"></i>
+                  </div>
+                  <div class="cs-info">
+                    <span class="cs-label">Total New Customers</span>
+                    <span class="cs-value">
+                      {{ customerData().reduce((s, d) => s + d.newCustomers, 0) }}
+                    </span>
+                  </div>
+                </div>
+                <div class="cs-item">
+                  <div class="cs-icon returning-icon">
+                    <i class="bi bi-arrow-repeat"></i>
+                  </div>
+                  <div class="cs-info">
+                    <span class="cs-label">Returning Customers</span>
+                    <span class="cs-value">
+                      {{ customerData().reduce((s, d) => s + d.returning, 0) }}
+                    </span>
+                  </div>
+                </div>
+                <div class="cs-item">
+                  <div class="cs-icon total-icon">
+                    <i class="bi bi-people-fill"></i>
+                  </div>
+                  <div class="cs-info">
+                    <span class="cs-label">Total Interactions</span>
+                    <span class="cs-value">
+                      {{ customerData().reduce((s, d) => s + d.newCustomers + d.returning, 0) }}
+                    </span>
+                  </div>
+                </div>
+                <div class="cs-item">
+                  <div class="cs-icon rate-icon">
+                    <i class="bi bi-percent"></i>
+                  </div>
+                  <div class="cs-info">
+                    <span class="cs-label">Retention Rate</span>
+                    <span class="cs-value">72.4%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    }
+
+  }
+
+</div>

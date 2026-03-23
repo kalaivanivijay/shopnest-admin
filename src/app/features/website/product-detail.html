@@ -1,0 +1,247 @@
+<div class="detail-page" *ngIf="product()">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb-bar">
+    <div class="breadcrumb-container">
+      <a routerLink="/">Home</a>
+      <i class="bi bi-chevron-right"></i>
+      <a routerLink="/products">Products</a>
+      <i class="bi bi-chevron-right"></i>
+      <span>{{ product()!.name }}</span>
+    </div>
+  </div>
+
+  <!-- Main Product Section -->
+  <div class="detail-container">
+
+    <div class="product-main">
+
+      <!-- Image Gallery -->
+      <div class="product-gallery">
+        <div class="main-image">
+          <div class="img-placeholder">
+            <i class="bi bi-box-seam"></i>
+          </div>
+          @if (product()!.salePrice) {
+            <span class="sale-tag">SALE</span>
+          }
+        </div>
+        <div class="thumbnail-row">
+          @for (i of [1,2,3,4]; track i) {
+            <div class="thumbnail active">
+              <i class="bi bi-box-seam"></i>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Product Info -->
+      <div class="product-info">
+
+        <!-- Category & Badge -->
+        <div class="info-top">
+          <span class="info-category">{{ product()!.category }}</span>
+          @if (product()!.stock > 0) {
+            <span class="in-stock-badge">
+              <i class="bi bi-check-circle-fill"></i> In Stock
+            </span>
+          } @else {
+            <span class="out-stock-badge">
+              <i class="bi bi-x-circle-fill"></i> Out of Stock
+            </span>
+          }
+        </div>
+
+        <!-- Name -->
+        <h1 class="product-name">{{ product()!.name }}</h1>
+
+        <!-- Rating -->
+        <div class="rating-row">
+          <div class="stars">
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-half"></i>
+          </div>
+          <span class="rating-text">4.5 ({{ reviews.length }} reviews)</span>
+          <span class="sku-text">SKU: {{ product()!.sku }}</span>
+        </div>
+
+        <!-- Price -->
+        <div class="price-block">
+          @if (product()!.salePrice) {
+            <span class="price-current">${{ product()!.salePrice }}</span>
+            <span class="price-original">${{ product()!.price }}</span>
+            <span class="price-save">
+              Save ${{ (product()!.price - product()!.salePrice!).toFixed(2) }}
+            </span>
+          } @else {
+            <span class="price-current">${{ product()!.price }}</span>
+          }
+        </div>
+
+        <!-- Description -->
+        <p class="product-desc">{{ product()!.description }}</p>
+
+        <!-- Stock -->
+        <div class="stock-row">
+          <span class="stock-label">Availability:</span>
+          <span class="stock-value">{{ product()!.stock }} units left</span>
+        </div>
+
+        <!-- Quantity -->
+        <div class="quantity-row">
+          <span class="qty-label">Quantity:</span>
+          <div class="qty-control">
+            <button class="qty-btn" (click)="decreaseQty()" [disabled]="quantity() === 1">
+              <i class="bi bi-dash"></i>
+            </button>
+            <span class="qty-value">{{ quantity() }}</span>
+            <button class="qty-btn" (click)="increaseQty()" [disabled]="quantity() === 10">
+              <i class="bi bi-plus"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="action-buttons">
+          <button class="btn-add-cart"
+                  [class.added]="addedToCart()"
+                  [disabled]="product()!.stock === 0"
+                  (click)="addToCart()">
+            @if (addedToCart()) {
+              <i class="bi bi-check-lg"></i> Added to Cart!
+            } @else {
+              <i class="bi bi-bag-plus"></i> Add to Cart
+            }
+          </button>
+          <a routerLink="/checkout" class="btn-buy-now">
+            <i class="bi bi-lightning-fill"></i> Buy Now
+          </a>
+          <button class="btn-wishlist">
+            <i class="bi bi-heart"></i>
+          </button>
+        </div>
+
+        <!-- Features -->
+        <div class="mini-features">
+          <div class="mini-feature">
+            <i class="bi bi-truck"></i>
+            <span>Free shipping over $50</span>
+          </div>
+          <div class="mini-feature">
+            <i class="bi bi-arrow-repeat"></i>
+            <span>30-day returns</span>
+          </div>
+          <div class="mini-feature">
+            <i class="bi bi-shield-check"></i>
+            <span>Secure checkout</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="product-tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn" [class.active]="selectedTab() === 'description'"
+                (click)="setTab('description')">Description</button>
+        <button class="tab-btn" [class.active]="selectedTab() === 'specs'"
+                (click)="setTab('specs')">Specifications</button>
+        <button class="tab-btn" [class.active]="selectedTab() === 'reviews'"
+                (click)="setTab('reviews')">Reviews ({{ reviews.length }})</button>
+      </div>
+
+      <div class="tab-content">
+
+        @if (selectedTab() === 'description') {
+          <div class="tab-panel">
+            <p>{{ product()!.description }}</p>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+            <ul class="desc-list">
+              <li>Premium quality materials</li>
+              <li>Designed for durability and performance</li>
+              <li>Easy to use and maintain</li>
+              <li>Backed by manufacturer warranty</li>
+            </ul>
+          </div>
+        }
+
+        @if (selectedTab() === 'specs') {
+          <div class="tab-panel">
+            <table class="specs-table">
+              <tr><td>SKU</td><td>{{ product()!.sku }}</td></tr>
+              <tr><td>Category</td><td>{{ product()!.category }}</td></tr>
+              <tr><td>Stock</td><td>{{ product()!.stock }} units</td></tr>
+              <tr><td>Status</td><td>{{ product()!.status | titlecase }}</td></tr>
+              <tr><td>Added</td><td>{{ product()!.createdAt }}</td></tr>
+              <tr><td>Last Updated</td><td>{{ product()!.updatedAt }}</td></tr>
+            </table>
+          </div>
+        }
+
+        @if (selectedTab() === 'reviews') {
+          <div class="tab-panel">
+            <div class="reviews-summary">
+              <div class="avg-rating">
+                <span class="avg-number">4.5</span>
+                <div class="avg-stars">
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-half"></i>
+                </div>
+                <span class="avg-label">{{ reviews.length }} reviews</span>
+              </div>
+            </div>
+            <div class="reviews-list">
+              @for (review of reviews; track review.id) {
+                <div class="review-card">
+                  <div class="review-header">
+                    <div class="reviewer-avatar">{{ review.name.charAt(0) }}</div>
+                    <div class="reviewer-info">
+                      <span class="reviewer-name">{{ review.name }}</span>
+                      <span class="review-date">{{ review.date }}</span>
+                    </div>
+                    <div class="review-stars">
+                      @for (star of getStars(review.rating); track $index) {
+                        <i class="bi" [ngClass]="star === 'full' ? 'bi-star-fill' : 'bi-star'"></i>
+                      }
+                    </div>
+                  </div>
+                  <p class="review-comment">{{ review.comment }}</p>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+      </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="related-section">
+      <h2 class="related-title">Related Products</h2>
+      <div class="related-grid">
+        @for (p of relatedProducts; track p.id) {
+          <a [routerLink]="['/products', p.id]" class="related-card">
+            <div class="related-img">
+              <i class="bi bi-box-seam"></i>
+            </div>
+            <div class="related-info">
+              <span class="related-cat">{{ p.category }}</span>
+              <h4 class="related-name">{{ p.name }}</h4>
+              <span class="related-price">
+                ${{ p.salePrice ?? p.price }}
+              </span>
+            </div>
+          </a>
+        }
+      </div>
+    </div>
+
+  </div>
+</div>

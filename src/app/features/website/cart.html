@@ -1,0 +1,192 @@
+<div class="cart-page">
+
+  <!-- Header -->
+  <div class="cart-header">
+    <div class="cart-header-container">
+      <div>
+        <h1 class="cart-title">Shopping Cart</h1>
+        <p class="cart-sub">{{ cartItems().length }} items in your cart</p>
+      </div>
+      <a routerLink="/products" class="continue-shopping">
+        <i class="bi bi-arrow-left"></i> Continue Shopping
+      </a>
+    </div>
+  </div>
+
+  <div class="cart-container">
+
+    @if (cartItems().length === 0) {
+      <!-- Empty Cart -->
+      <div class="empty-cart">
+        <div class="empty-icon">
+          <i class="bi bi-cart-x"></i>
+        </div>
+        <h2>Your cart is empty</h2>
+        <p>Looks like you haven't added anything yet.</p>
+        <a routerLink="/products" class="btn-start-shopping">
+          <i class="bi bi-bag"></i> Start Shopping
+        </a>
+      </div>
+    } @else {
+
+      <div class="cart-layout">
+
+        <!-- Cart Items -->
+        <div class="cart-items">
+
+          <!-- Header Row -->
+          <div class="items-header">
+            <span>Product</span>
+            <span>Price</span>
+            <span>Quantity</span>
+            <span>Total</span>
+            <span></span>
+          </div>
+
+          <!-- Items -->
+          @for (item of cartItems(); track item.id) {
+            <div class="cart-item">
+
+              <!-- Product -->
+              <div class="item-product">
+                <div class="item-image">
+                  <i class="bi bi-box-seam"></i>
+                </div>
+                <div class="item-details">
+                  <h4 class="item-name">{{ item.name }}</h4>
+                  <span class="item-category">{{ item.category }}</span>
+                  <span class="item-sku">SKU: {{ item.sku }}</span>
+                </div>
+              </div>
+
+              <!-- Price -->
+              <div class="item-price">
+                ${{ item.price.toFixed(2) }}
+              </div>
+
+              <!-- Quantity -->
+              <div class="item-qty">
+                <div class="qty-control">
+                  <button class="qty-btn" (click)="decreaseQty(item.id)"
+                          [disabled]="item.quantity === 1">
+                    <i class="bi bi-dash"></i>
+                  </button>
+                  <span class="qty-value">{{ item.quantity }}</span>
+                  <button class="qty-btn" (click)="increaseQty(item.id)"
+                          [disabled]="item.quantity === 10">
+                    <i class="bi bi-plus"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Total -->
+              <div class="item-total">
+                ${{ (item.price * item.quantity).toFixed(2) }}
+              </div>
+
+              <!-- Remove -->
+              <button class="item-remove" (click)="removeItem(item.id)">
+                <i class="bi bi-trash3"></i>
+              </button>
+
+            </div>
+          }
+
+          <!-- Coupon -->
+          <div class="coupon-row">
+            <div class="coupon-input-wrap">
+              <i class="bi bi-tag"></i>
+              <input type="text" placeholder="Enter coupon code (try SHOPNEST20)"
+                     [value]="couponCode()"
+                     (input)="couponCode.set($any($event.target).value)"
+                     [disabled]="couponApplied()">
+            </div>
+            @if (!couponApplied()) {
+              <button class="btn-apply-coupon" (click)="applyCoupon()">
+                Apply
+              </button>
+            } @else {
+              <button class="btn-remove-coupon" (click)="removeCoupon()">
+                <i class="bi bi-x"></i> Remove
+              </button>
+            }
+          </div>
+
+          @if (couponApplied()) {
+            <div class="coupon-success">
+              <i class="bi bi-check-circle-fill"></i>
+              Coupon <strong>SHOPNEST20</strong> applied! You save 20%
+            </div>
+          }
+
+        </div>
+
+        <!-- Order Summary -->
+        <div class="order-summary">
+          <h3 class="summary-title">Order Summary</h3>
+
+          <div class="summary-rows">
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span>${{ subtotal().toFixed(2) }}</span>
+            </div>
+            <div class="summary-row">
+              <span>Shipping</span>
+              <span class="free-shipping" *ngIf="shipping() === 0">
+                <i class="bi bi-check-circle-fill"></i> Free
+              </span>
+              <span *ngIf="shipping() > 0">${{ shipping().toFixed(2) }}</span>
+            </div>
+            @if (couponApplied()) {
+              <div class="summary-row discount-row">
+                <span>Discount (20%)</span>
+                <span>-${{ discount().toFixed(2) }}</span>
+              </div>
+            }
+            <div class="summary-divider"></div>
+            <div class="summary-row total-row">
+              <span>Total</span>
+              <span>${{ total().toFixed(2) }}</span>
+            </div>
+          </div>
+
+          @if (shipping() === 0) {
+            <div class="free-shipping-notice">
+              <i class="bi bi-truck"></i>
+              You qualify for free shipping!
+            </div>
+          } @else {
+            <div class="shipping-notice">
+              <i class="bi bi-truck"></i>
+              Add ${{ (50 - subtotal()).toFixed(2) }} more for free shipping
+            </div>
+          }
+
+          <a routerLink="/checkout" class="btn-checkout">
+            <i class="bi bi-lock-fill"></i>
+            Proceed to Checkout
+          </a>
+
+          <div class="secure-notice">
+            <i class="bi bi-shield-check"></i>
+            <span>Secure & encrypted checkout</span>
+          </div>
+
+          <!-- Accepted Payments -->
+          <div class="payment-methods">
+            <span class="pm-label">We accept:</span>
+            <div class="pm-icons">
+              <span class="pm-icon">VISA</span>
+              <span class="pm-icon">MC</span>
+              <span class="pm-icon">AMEX</span>
+              <span class="pm-icon">PayPal</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    }
+
+  </div>
+</div>

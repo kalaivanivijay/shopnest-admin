@@ -1,1 +1,239 @@
 /* You can add global styles to this file, and also import other style files */
+// ===== ShopNest Admin Global Styles =====
+
+// Color Variables
+$primary-color: #4f46e5;
+$secondary-color: #6366f1;
+$sidebar-bg: #1e1b4b;
+$sidebar-text: #c7d2fe;
+$topbar-bg: #ffffff;
+$content-bg: #f8fafc;
+$success-color: #22c55e;
+$warning-color: #f59e0b;
+$danger-color: #ef4444;
+$info-color: #3b82f6;
+
+// Typography
+$font-family-base: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+$font-size-base: 14px;
+
+// Sidebar
+$sidebar-width: 260px;
+$sidebar-collapsed-width: 70px;
+
+// Transitions
+$transition-base: all 0.3s ease;
+
+// Global Reset & Base
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: $font-family-base;
+  font-size: $font-size-base;
+  background-color: $content-bg;
+  color: #1e293b;
+}
+
+// Scrollbar Styling
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+
+
+// ===== GLOBAL POLISH =====
+
+// Smooth scrolling
+html { scroll-behavior: smooth; }
+
+// Better focus rings
+*:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+// Tables responsive globally
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+// Page fade-in animation for all routes
+router-outlet + * {
+  animation: pageFadeIn 0.2s ease;
+}
+
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+// Better button cursor
+button { cursor: pointer; }
+
+// Remove default list styles
+ul, ol { list-style: none; padding: 0; margin: 0; }
+
+
+
+// ===== GLOBAL PAGE LOADER =====
+.page-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+}
+
+.spinner-ring {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #f1f5f9;
+  border-top-color: #4f46e5;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+// Skeleton shimmer utility
+.skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+// ===== LEAFLET MARKER FIX =====
+.leaflet-default-icon-path {
+  background-image: url("https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png");
+}
+
+// ===== LEAFLET CUSTOM TOOLTIPS =====
+.custom-tooltip {
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15) !important;
+  line-height: 1.6 !important;
+
+  &::before { display: none !important; }
+}
+
+.warehouse-tooltip {
+  background: #1e1b4b !important;
+  color: white !important;
+}
+
+.vehicle-tooltip {
+  background: #f59e0b !important;
+  color: white !important;
+}
+
+.customer-tooltip {
+  background: #22c55e !important;
+  color: white !important;
+}
+
+.checkpoint-tooltip {
+  background: #3b82f6 !important;
+  color: white !important;
+}
+
+// ===== LEAFLET CUSTOM POPUPS =====
+.leaflet-popup-content-wrapper {
+  border-radius: 14px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15) !important;
+  border: none !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  width: auto !important;
+}
+
+.leaflet-popup-tip-container { display: none !important; }
+
+.map-popup {
+  min-width: 200px;
+}
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: white;
+  font-weight: 700;
+
+  &.warehouse { background: #1e1b4b; }
+  &.vehicle { background: #f59e0b; }
+  &.customer { background: #22c55e; }
+  &.checkpoint { background: #3b82f6; }
+
+  i { font-size: 15px; }
+}
+
+.popup-body {
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: white;
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #374151;
+    margin: 0;
+
+    i { color: #94a3b8; font-size: 13px; flex-shrink: 0; }
+  }
+}
+
+
+
+// ===== VEHICLE ROTATING ICON =====
+.vehicle-icon-wrapper {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3));
+}
+
+.vehicle-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  transition: transform 0.1s ease;
+}
+

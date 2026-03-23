@@ -1,0 +1,205 @@
+<div class="page-wrapper">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <a routerLink="/admin/customers" class="back-btn">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h1 class="page-title">Customer Profile</h1>
+        <p class="page-subtitle">View customer details and order history</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p>Loading customer profile...</p>
+    </div>
+  }
+
+  <!-- Not Found -->
+  @if (!isLoading() && customerNotFound()) {
+    <div class="not-found-state">
+      <div class="not-found-icon">
+        <i class="bi bi-person-x"></i>
+      </div>
+      <h5>Customer Not Found</h5>
+      <p>This customer does not exist.</p>
+      <a routerLink="/admin/customers" class="btn-primary">
+        <i class="bi bi-arrow-left me-2"></i>Back to Customers
+      </a>
+    </div>
+  }
+
+  @if (!isLoading() && customer()) {
+    <div class="detail-grid">
+
+      <!-- Left Column -->
+      <div class="detail-left">
+
+        <!-- Profile Card -->
+        <div class="profile-card">
+          <div class="profile-header">
+            <div class="profile-avatar">
+              {{ customer()!.name.charAt(0) }}
+            </div>
+            <div class="profile-info">
+              <h3 class="profile-name">{{ customer()!.name }}</h3>
+              <p class="profile-email">{{ customer()!.email }}</p>
+              <span class="status-badge"
+                    [ngClass]="getStatusClass(customer()!.status)">
+                {{ customer()!.status }}
+              </span>
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div class="profile-stat">
+              <span class="pstat-value">{{ customer()!.totalOrders }}</span>
+              <span class="pstat-label">Orders</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="profile-stat">
+              <span class="pstat-value">
+                ${{ customer()!.totalSpent.toLocaleString() }}
+              </span>
+              <span class="pstat-label">Total Spent</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="profile-stat">
+              <span class="pstat-value">
+                ${{ getAverageOrderValue().toFixed(0) }}
+              </span>
+              <span class="pstat-label">Avg Order</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="detail-card">
+          <div class="card-header">
+            <h5><i class="bi bi-person-lines-fill me-2"></i>Contact Information</h5>
+          </div>
+          <div class="card-body">
+            <div class="info-list">
+              <div class="info-item">
+                <div class="info-icon">
+                  <i class="bi bi-envelope-fill"></i>
+                </div>
+                <div class="info-content">
+                  <span class="info-label">Email</span>
+                  <span class="info-value">{{ customer()!.email }}</span>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon phone">
+                  <i class="bi bi-telephone-fill"></i>
+                </div>
+                <div class="info-content">
+                  <span class="info-label">Phone</span>
+                  <span class="info-value">{{ customer()!.phone }}</span>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon location">
+                  <i class="bi bi-geo-alt-fill"></i>
+                </div>
+                <div class="info-content">
+                  <span class="info-label">Address</span>
+                  <span class="info-value">
+                    {{ customer()!.address.street }},
+                    {{ customer()!.address.city }},
+                    {{ customer()!.address.state }}
+                    {{ customer()!.address.zipCode }}
+                  </span>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon calendar">
+                  <i class="bi bi-calendar3"></i>
+                </div>
+                <div class="info-content">
+                  <span class="info-label">Member Since</span>
+                  <span class="info-value">{{ customer()!.createdAt }}</span>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon order">
+                  <i class="bi bi-bag-check-fill"></i>
+                </div>
+                <div class="info-content">
+                  <span class="info-label">Last Order</span>
+                  <span class="info-value">
+                    {{ customer()!.lastOrderDate || 'No orders yet' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column - Order History -->
+      <div class="detail-right">
+        <div class="detail-card">
+          <div class="card-header">
+            <div>
+              <h5>Order History</h5>
+              <p class="card-subtitle">
+                {{ customerOrders().length }} orders placed
+              </p>
+            </div>
+            <a routerLink="/admin/orders" class="view-all-link">
+              View All <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+
+          @if (customerOrders().length === 0) {
+            <div class="empty-orders">
+              <i class="bi bi-bag-x empty-icon"></i>
+              <p>No orders yet</p>
+            </div>
+          } @else {
+            <div class="orders-list">
+              @for (order of customerOrders(); track order.id) {
+                <div class="order-item">
+                  <div class="order-left">
+                    <div class="order-icon">
+                      <i class="bi bi-bag-check"></i>
+                    </div>
+                    <div class="order-info">
+                      <span class="order-number">{{ order.orderNumber }}</span>
+                      <span class="order-date">{{ order.createdAt }}</span>
+                      <span class="order-items">
+                        {{ order.items.length }}
+                        {{ order.items.length === 1 ? 'item' : 'items' }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="order-right">
+                    <span class="order-total">${{ order.total.toFixed(2) }}</span>
+                    <span class="order-status"
+                          [ngClass]="getOrderStatusClass(order.status)">
+                      {{ order.status }}
+                    </span>
+                    <a [routerLink]="['/admin/orders', order.id]"
+                       class="order-view-btn">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+    </div>
+  }
+
+</div>

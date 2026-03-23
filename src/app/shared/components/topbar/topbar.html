@@ -1,0 +1,23 @@
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-brand">ShopNest Admin</span>
+  </div>
+
+  <div class="topbar-right">
+    <!-- User Role Badge -->
+    <div class="user-badge">
+      <i class="bi bi-person-circle"></i>
+      <span>{{ currentUser?.name }}</span>
+    <span class="role-tag"
+      [ngClass]="currentUser?.role === 'admin' ? 'admin' : 'customer'">
+  {{ currentUser?.role }}
+</span>
+    </div>
+
+    <!-- Notification Bell -->
+    <button class="topbar-icon-btn" title="Notifications">
+      <i class="bi bi-bell"></i>
+      <span class="notif-dot"></span>
+    </button>
+  </div>
+</div>

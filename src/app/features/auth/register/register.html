@@ -1,0 +1,35 @@
+<!-- Role Selector -->
+<div class="form-group">
+  <label>Register As</label>
+  <div class="role-selector">
+    <div class="role-option"
+         [class.selected]="selectedRole() === 'admin'"
+         (click)="selectRole('admin')">
+      <div class="role-icon admin-role">
+        <i class="bi bi-shield-fill"></i>
+      </div>
+      <div class="role-details">
+        <span class="role-title">Admin</span>
+        <span class="role-desc">Manage store</span>
+      </div>
+      <div class="role-check" *ngIf="selectedRole() === 'admin'">
+        <i class="bi bi-check-circle-fill"></i>
+      </div>
+    </div>
+
+    <div class="role-option"
+         [class.selected]="selectedRole() === 'customer'"
+         (click)="selectRole('customer')">
+      <div class="role-icon customer-role">
+        <i class="bi bi-person-fill"></i>
+      </div>
+      <div class="role-details">
+        <span class="role-title">Customer</span>
+        <span class="role-desc">Shop products</span>
+      </div>
+      <div class="role-check" *ngIf="selectedRole() === 'customer'">
+        <i class="bi bi-check-circle-fill"></i>
+      </div>
+    </div>
+  </div>
+</div>

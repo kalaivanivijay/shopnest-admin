@@ -1,0 +1,227 @@
+<div class="page-wrapper">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Customers</h1>
+      <p class="page-subtitle">Manage your customer base</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline">
+        <i class="bi bi-download me-2"></i>Export
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="mini-stats">
+    <div class="mini-stat">
+      <span class="mini-stat-value">{{ customers().length }}</span>
+      <span class="mini-stat-label">Total Customers</span>
+    </div>
+    <div class="mini-stat active-stat">
+      <span class="mini-stat-value">
+        {{ customers().filter(c => c.status === 'active').length }}
+      </span>
+      <span class="mini-stat-label">Active</span>
+    </div>
+    <div class="mini-stat inactive-stat">
+      <span class="mini-stat-value">
+        {{ customers().filter(c => c.status === 'inactive').length }}
+      </span>
+      <span class="mini-stat-label">Inactive</span>
+    </div>
+    <div class="mini-stat revenue-stat">
+      <span class="mini-stat-value">
+        ${{ getTotalRevenue().toLocaleString() }}
+      </span>
+      <span class="mini-stat-label">Total Revenue</span>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-card">
+    <div class="search-wrapper">
+      <i class="bi bi-search search-icon"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by name, email or phone..."
+        [value]="searchQuery()"
+        (input)="onSearch($any($event.target).value)">
+      @if (searchQuery()) {
+        <button class="clear-search" (click)="onSearch('')">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      }
+    </div>
+    <div class="filters-right">
+      <select class="filter-select"
+              [value]="selectedStatus()"
+              (change)="onStatusFilter($any($event.target).value)">
+        <option value="">All Status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+        <option value="blocked">Blocked</option>
+      </select>
+      @if (searchQuery() || selectedStatus()) {
+        <button class="btn-clear-all" (click)="clearFilters()">
+          <i class="bi bi-x-circle me-1"></i>Clear
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Customers Table -->
+  <div class="table-card">
+
+    @if (isLoading()) {
+      <div class="table-loading">
+        @for (i of [1,2,3,4,5]; track i) {
+          <div class="skeleton-row"></div>
+        }
+      </div>
+    }
+
+    @if (!isLoading()) {
+      @if (filteredCustomers().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="bi bi-people"></i>
+          </div>
+          <h5>No Customers Found</h5>
+          <p>Try adjusting your search or filter</p>
+          <button class="btn-primary" (click)="clearFilters()">
+            Clear Filters
+          </button>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Location</th>
+                <th>Orders</th>
+                <th>Total Spent</th>
+                <th>Last Order</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (customer of paginatedCustomers(); track customer.id) {
+                <tr>
+                  <td>
+                    <div class="customer-cell">
+                      <div class="customer-avatar"
+                           [style.background]="'linear-gradient(135deg, #4f46e5, #7c3aed)'">
+                        {{ customer.name.charAt(0) }}
+                      </div>
+                      <div class="customer-info">
+                        <span class="customer-name">{{ customer.name }}</span>
+                        <span class="customer-email">{{ customer.email }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="phone-text">{{ customer.phone }}</span>
+                  </td>
+                  <td>
+                    <span class="location-text">
+                      {{ customer.address.city }}, {{ customer.address.state }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="orders-count">{{ customer.totalOrders }}</span>
+                  </td>
+                  <td>
+                    <span class="spent-amount">
+                      ${{ customer.totalSpent.toLocaleString() }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="date-text">
+                      {{ customer.lastOrderDate || 'Never' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="status-badge"
+                          [ngClass]="getStatusClass(customer.status)">
+                      {{ customer.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="action-btns">
+                      <a [routerLink]="['/admin/customers', customer.id]"
+                         class="action-btn view-btn" title="View">
+                        <i class="bi bi-eye"></i>
+                      </a>
+                      <button class="action-btn delete-btn"
+                              (click)="confirmDelete(customer)" title="Delete">
+                        <i class="bi bi-trash3"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-wrapper">
+          <span class="pagination-info">
+            Showing {{ (currentPage() - 1) * itemsPerPage + 1 }}
+            to {{ Math.min(currentPage() * itemsPerPage, filteredCustomers().length) }}
+            of {{ filteredCustomers().length }} customers
+          </span>
+          <div class="pagination">
+            <button class="page-btn"
+                    [disabled]="currentPage() === 1"
+                    (click)="onPageChange(currentPage() - 1)">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            @for (page of pageNumbers(); track page) {
+              <button class="page-btn"
+                      [class.active]="page === currentPage()"
+                      (click)="onPageChange(page)">
+                {{ page }}
+              </button>
+            }
+            <button class="page-btn"
+                    [disabled]="currentPage() === totalPages()"
+                    (click)="onPageChange(currentPage() + 1)">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Delete Modal -->
+  @if (showDeleteModal()) {
+    <div class="modal-overlay" (click)="onDeleteCancelled()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <div class="modal-icon-wrapper danger">
+          <i class="bi bi-person-x-fill"></i>
+        </div>
+        <h5 class="modal-title">Remove Customer?</h5>
+        <p class="modal-message">
+          Are you sure you want to remove
+          <strong>"{{ customerToDelete()?.name }}"</strong>?
+          This action cannot be undone.
+        </p>
+        <div class="modal-actions">
+          <button class="btn-outline" (click)="onDeleteCancelled()">Cancel</button>
+          <button class="btn-danger" (click)="onDeleteConfirmed()">
+            <i class="bi bi-trash3 me-2"></i>Remove
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

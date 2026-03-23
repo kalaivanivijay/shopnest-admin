@@ -1,0 +1,35 @@
+<!-- <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 99999">
+      @for (toast of toastService.toasts(); track toast.id) {
+        <div class="toast show align-items-center border-0 mb-2"
+             [ngClass]="getToastClass(toast.type)"
+             role="alert">
+          <div class="d-flex">
+            <div class="toast-body d-flex align-items-center gap-2">
+              <i [class]="getToastIcon(toast.type)"></i>
+              {{ toast.message }}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                    (click)="toastService.remove(toast.id)">
+            </button>
+          </div>
+        </div>
+      }
+    </div> -->
+<div class="toast-wrapper">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="toast-item" [ngClass]="'toast-' + toast.type">
+      <div class="toast-icon">
+        <i class="bi" [ngClass]="{
+          'bi-check-circle-fill': toast.type === 'success',
+          'bi-x-circle-fill': toast.type === 'error',
+          'bi-exclamation-triangle-fill': toast.type === 'warning',
+          'bi-info-circle-fill': toast.type === 'info'
+        }"></i>
+      </div>
+      <span class="toast-message">{{ toast.message }}</span>
+      <button class="toast-close" (click)="toastService.remove(toast.id)">
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
+  }
+</div>

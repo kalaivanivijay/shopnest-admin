@@ -1,0 +1,36 @@
+<div class="admin-shell">
+
+  <!-- Mobile Overlay -->
+  @if (sidebarOpen()) {
+    <div class="sidebar-overlay" (click)="closeSidebar()"></div>
+  }
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar"
+         [class.mobile-open]="sidebarOpen()"
+         [class.collapsed]="sidebarCollapsed()">
+
+
+
+    <app-sidebar
+  [isCollapsed]="sidebarCollapsed()"
+  [isMobile]="isMobile()"
+  (toggleSidebar)="toggleSidebar()"
+  (closeSidebar)="closeSidebar()">
+</app-sidebar>
+
+
+
+
+  </aside>
+
+  <!-- Main Area -->
+  <div class="admin-main">
+    <app-topbar></app-topbar>
+    <main class="admin-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <app-toast-container></app-toast-container>
+</div>

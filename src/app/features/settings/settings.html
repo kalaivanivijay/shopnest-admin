@@ -1,0 +1,548 @@
+<div class="page-wrapper">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Settings</h1>
+      <p class="page-subtitle">Manage your account and store preferences</p>
+    </div>
+  </div>
+
+  <!-- Settings Layout -->
+  <div class="settings-layout">
+
+    <!-- Sidebar Tabs -->
+    <div class="settings-sidebar">
+      <div class="sidebar-inner">
+        @for (tab of tabs; track tab.value) {
+          <button
+            class="sidebar-tab"
+            [class.active]="activeTab() === tab.value"
+            (click)="setTab(tab.value)">
+            <i class="bi" [ngClass]="tab.icon"></i>
+            {{ tab.label }}
+            <i class="bi bi-chevron-right arrow-icon"></i>
+          </button>
+        }
+      </div>
+
+      <!-- User Quick Info -->
+      <div class="sidebar-user">
+        <div class="sidebar-avatar">
+          @if (avatarPreview()) {
+            <img [src]="avatarPreview()" alt="Avatar">
+          } @else {
+            <span>A</span>
+          }
+        </div>
+        <div class="sidebar-user-info">
+          <span class="sidebar-user-name">Admin User</span>
+          <span class="sidebar-user-role">Super Admin</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Content -->
+    <div class="settings-content">
+
+      <!-- ===== PROFILE TAB ===== -->
+      @if (activeTab() === 'profile') {
+        <div class="settings-panel">
+          <div class="panel-header">
+            <div class="panel-header-icon primary">
+              <i class="bi bi-person-fill"></i>
+            </div>
+            <div>
+              <h4 class="panel-title">Profile Settings</h4>
+              <p class="panel-subtitle">Update your personal information</p>
+            </div>
+          </div>
+
+          <!-- Avatar Upload -->
+          <div class="avatar-section">
+            <div class="avatar-wrapper">
+              @if (avatarPreview()) {
+                <img [src]="avatarPreview()" class="avatar-img" alt="Avatar">
+              } @else {
+                <div class="avatar-placeholder">A</div>
+              }
+              <label class="avatar-edit-btn">
+                <input type="file" accept="image/*"
+                       (change)="onAvatarChange($event)" hidden>
+                <i class="bi bi-camera-fill"></i>
+              </label>
+            </div>
+            <div class="avatar-info">
+              <h6>Profile Photo</h6>
+              <p>JPG or PNG, max 2MB</p>
+              <label class="upload-label">
+                <input type="file" accept="image/*"
+                       (change)="onAvatarChange($event)" hidden>
+                <i class="bi bi-upload me-1"></i> Upload Photo
+              </label>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Profile Form -->
+          <form [formGroup]="profileForm">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label required">First Name</label>
+                <input type="text" formControlName="firstName"
+                       class="form-input"
+                       [class.is-invalid]="isFieldInvalid(profileForm, 'firstName')"
+                       placeholder="First name">
+                @if (isFieldInvalid(profileForm, 'firstName')) {
+                  <span class="field-error">First name is required</span>
+                }
+              </div>
+              <div class="form-group">
+                <label class="form-label required">Last Name</label>
+                <input type="text" formControlName="lastName"
+                       class="form-input"
+                       [class.is-invalid]="isFieldInvalid(profileForm, 'lastName')"
+                       placeholder="Last name">
+                @if (isFieldInvalid(profileForm, 'lastName')) {
+                  <span class="field-error">Last name is required</span>
+                }
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label required">Email Address</label>
+                <input type="email" formControlName="email"
+                       class="form-input"
+                       [class.is-invalid]="isFieldInvalid(profileForm, 'email')"
+                       placeholder="your@email.com">
+                @if (isFieldInvalid(profileForm, 'email')) {
+                  <span class="field-error">Valid email is required</span>
+                }
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" formControlName="phone"
+                       class="form-input" placeholder="+1 (555) 000-0000">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Role</label>
+              <input type="text" formControlName="role"
+                     class="form-input" readonly>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Bio</label>
+              <textarea formControlName="bio"
+                        class="form-input textarea"
+                        rows="3"
+                        placeholder="Tell us about yourself">
+              </textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-primary"
+                      (click)="saveProfile()" [disabled]="isSaving()">
+                @if (isSaving()) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  Saving...
+                } @else {
+                  <i class="bi bi-check-lg me-2"></i>Save Profile
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+
+      <!-- ===== STORE TAB ===== -->
+      @if (activeTab() === 'store') {
+        <div class="settings-panel">
+          <div class="panel-header">
+            <div class="panel-header-icon success">
+              <i class="bi bi-shop"></i>
+            </div>
+            <div>
+              <h4 class="panel-title">Store Settings</h4>
+              <p class="panel-subtitle">Configure your store preferences</p>
+            </div>
+          </div>
+
+          <form [formGroup]="storeForm">
+            <div class="section-title">Store Information</div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label required">Store Name</label>
+                <input type="text" formControlName="storeName"
+                       class="form-input"
+                       [class.is-invalid]="isFieldInvalid(storeForm, 'storeName')"
+                       placeholder="Store name">
+                @if (isFieldInvalid(storeForm, 'storeName')) {
+                  <span class="field-error">Store name is required</span>
+                }
+              </div>
+              <div class="form-group">
+                <label class="form-label required">Store Email</label>
+                <input type="email" formControlName="storeEmail"
+                       class="form-input"
+                       [class.is-invalid]="isFieldInvalid(storeForm, 'storeEmail')"
+                       placeholder="store@email.com">
+                @if (isFieldInvalid(storeForm, 'storeEmail')) {
+                  <span class="field-error">Valid email is required</span>
+                }
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Store Phone</label>
+                <input type="tel" formControlName="storePhone"
+                       class="form-input" placeholder="+1 (555) 000-0000">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Store Address</label>
+                <input type="text" formControlName="address"
+                       class="form-input" placeholder="Store address">
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="section-title">Localization</div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Currency</label>
+                <select formControlName="currency" class="form-input">
+                  <option value="USD">USD — US Dollar</option>
+                  <option value="EUR">EUR — Euro</option>
+                  <option value="GBP">GBP — British Pound</option>
+                  <option value="CAD">CAD — Canadian Dollar</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Timezone</label>
+                <select formControlName="timezone" class="form-input">
+                  <option value="America/New_York">Eastern Time (ET)</option>
+                  <option value="America/Chicago">Central Time (CT)</option>
+                  <option value="America/Denver">Mountain Time (MT)</option>
+                  <option value="America/Los_Angeles">Pacific Time (PT)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="section-title">Commerce Settings</div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Tax Rate (%)</label>
+                <div class="input-suffix-wrapper">
+                  <input type="number" formControlName="taxRate"
+                         class="form-input suffix-input"
+                         placeholder="8.5" step="0.1" min="0" max="100">
+                  <span class="input-suffix-label">%</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Free Shipping Threshold</label>
+                <div class="input-prefix-wrapper">
+                  <span class="input-prefix">$</span>
+                  <input type="number" formControlName="freeShippingThreshold"
+                         class="form-input prefix-input"
+                         placeholder="50" min="0">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-primary"
+                      (click)="saveStore()" [disabled]="isSaving()">
+                @if (isSaving()) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  Saving...
+                } @else {
+                  <i class="bi bi-check-lg me-2"></i>Save Store Settings
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+
+      <!-- ===== SECURITY TAB ===== -->
+      @if (activeTab() === 'security') {
+        <div class="settings-panel">
+          <div class="panel-header">
+            <div class="panel-header-icon danger">
+              <i class="bi bi-shield-lock-fill"></i>
+            </div>
+            <div>
+              <h4 class="panel-title">Security Settings</h4>
+              <p class="panel-subtitle">Keep your account safe</p>
+            </div>
+          </div>
+
+          <!-- Change Password -->
+          <div class="security-section">
+            <h6 class="section-title">Change Password</h6>
+            <form [formGroup]="securityForm">
+              <div class="form-group">
+                <label class="form-label required">Current Password</label>
+                <input type="password" formControlName="currentPassword"
+                       class="form-input"
+                       [class.is-invalid]="isFieldInvalid(securityForm, 'currentPassword')"
+                       placeholder="Enter current password">
+                @if (isFieldInvalid(securityForm, 'currentPassword')) {
+                  <span class="field-error">Current password is required</span>
+                }
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label required">New Password</label>
+                  <input type="password" formControlName="newPassword"
+                         class="form-input"
+                         [class.is-invalid]="isFieldInvalid(securityForm, 'newPassword')"
+                         placeholder="Min 8 characters">
+                  @if (isFieldInvalid(securityForm, 'newPassword')) {
+                    <span class="field-error">Min 8 characters required</span>
+                  }
+                </div>
+                <div class="form-group">
+                  <label class="form-label required">Confirm Password</label>
+                  <input type="password" formControlName="confirmPassword"
+                         class="form-input"
+                         [class.is-invalid]="isFieldInvalid(securityForm, 'confirmPassword')"
+                         placeholder="Repeat new password">
+                  @if (isFieldInvalid(securityForm, 'confirmPassword')) {
+                    <span class="field-error">Please confirm your password</span>
+                  }
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="btn-danger-outline"
+                        (click)="savePassword()" [disabled]="isSaving()">
+                  @if (isSaving()) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    Updating...
+                  } @else {
+                    <i class="bi bi-lock-fill me-2"></i>Update Password
+                  }
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Security Info -->
+          <div class="security-section">
+            <h6 class="section-title">Account Security</h6>
+            <div class="security-items">
+              <div class="security-item">
+                <div class="security-item-left">
+                  <div class="security-icon safe">
+                    <i class="bi bi-shield-check-fill"></i>
+                  </div>
+                  <div>
+                    <p class="security-item-title">Two-Factor Authentication</p>
+                    <p class="security-item-desc">Add an extra layer of security</p>
+                  </div>
+                </div>
+                <div class="toggle-wrapper">
+                  <div class="toggle off">
+                    <div class="toggle-knob"></div>
+                  </div>
+                  <span class="toggle-label">Disabled</span>
+                </div>
+              </div>
+              <div class="security-item">
+                <div class="security-item-left">
+                  <div class="security-icon info">
+                    <i class="bi bi-clock-history"></i>
+                  </div>
+                  <div>
+                    <p class="security-item-title">Login History</p>
+                    <p class="security-item-desc">
+                      Last login: Today at 9:42 AM from Chrome
+                    </p>
+                  </div>
+                </div>
+                <button class="btn-sm-outline">View All</button>
+              </div>
+              <div class="security-item">
+                <div class="security-item-left">
+                  <div class="security-icon warning">
+                    <i class="bi bi-laptop"></i>
+                  </div>
+                  <div>
+                    <p class="security-item-title">Active Sessions</p>
+                    <p class="security-item-desc">
+                      1 active session on this device
+                    </p>
+                  </div>
+                </div>
+                <button class="btn-sm-danger">Revoke All</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ===== NOTIFICATIONS TAB ===== -->
+      @if (activeTab() === 'notifications') {
+        <div class="settings-panel">
+          <div class="panel-header">
+            <div class="panel-header-icon warning">
+              <i class="bi bi-bell-fill"></i>
+            </div>
+            <div>
+              <h4 class="panel-title">Notification Settings</h4>
+              <p class="panel-subtitle">Control what alerts you receive</p>
+            </div>
+          </div>
+
+          <!-- Email Notifications -->
+          <div class="notif-section">
+            <div class="notif-section-header">
+              <i class="bi bi-envelope-fill"></i>
+              <h6>Email Notifications</h6>
+            </div>
+            <div class="notif-items">
+              <div class="notif-item">
+                <div class="notif-info">
+                  <p class="notif-title">New Order Alerts</p>
+                  <p class="notif-desc">Get emailed when a new order is placed</p>
+                </div>
+                <button class="toggle-btn"
+                        [class.on]="getNotificationValue('emailOrders')"
+                        (click)="toggleNotification('emailOrders')">
+                  <div class="toggle-knob"></div>
+                </button>
+              </div>
+              <div class="notif-item">
+                <div class="notif-info">
+                  <p class="notif-title">Shipping Updates</p>
+                  <p class="notif-desc">Notifications for order status changes</p>
+                </div>
+                <button class="toggle-btn"
+                        [class.on]="getNotificationValue('emailShipping')"
+                        (click)="toggleNotification('emailShipping')">
+                  <div class="toggle-knob"></div>
+                </button>
+              </div>
+              <div class="notif-item">
+                <div class="notif-info">
+                  <p class="notif-title">Marketing & Promotions</p>
+                  <p class="notif-desc">Updates about sales and promotions</p>
+                </div>
+                <button class="toggle-btn"
+                        [class.on]="getNotificationValue('emailMarketing')"
+                        (click)="toggleNotification('emailMarketing')">
+                  <div class="toggle-knob"></div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Push Notifications -->
+          <div class="notif-section">
+            <div class="notif-section-header">
+              <i class="bi bi-bell-fill"></i>
+              <h6>Push Notifications</h6>
+            </div>
+            <div class="notif-items">
+              <div class="notif-item">
+                <div class="notif-info">
+                  <p class="notif-title">Order Notifications</p>
+                  <p class="notif-desc">Real-time push alerts for new orders</p>
+                </div>
+                <button class="toggle-btn"
+                        [class.on]="getNotificationValue('pushOrders')"
+                        (click)="toggleNotification('pushOrders')">
+                  <div class="toggle-knob"></div>
+                </button>
+              </div>
+              <div class="notif-item">
+                <div class="notif-info">
+                  <p class="notif-title">Low Inventory Alerts</p>
+                  <p class="notif-desc">Alert when products run low on stock</p>
+                </div>
+                <button class="toggle-btn"
+                        [class.on]="getNotificationValue('pushInventory')"
+                        (click)="toggleNotification('pushInventory')">
+                  <div class="toggle-knob"></div>
+                </button>
+              </div>
+              <div class="notif-item">
+                <div class="notif-info">
+                  <p class="notif-title">Weekly Reports</p>
+                  <p class="notif-desc">Automated weekly performance reports</p>
+                </div>
+                <button class="toggle-btn"
+                        [class.on]="getNotificationValue('pushReports')"
+                        (click)="toggleNotification('pushReports')">
+                  <div class="toggle-knob"></div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- SMS Notifications -->
+          <div class="notif-section">
+            <div class="notif-section-header">
+              <i class="bi bi-chat-dots-fill"></i>
+              <h6>SMS Notifications</h6>
+            </div>
+            <div class="notif-items">
+              <div class="notif-item">
+                <div class="notif-info">
+                  <p class="notif-title">Order Confirmations</p>
+                  <p class="notif-desc">SMS for each new order received</p>
+                </div>
+                <button class="toggle-btn"
+                        [class.on]="getNotificationValue('smsOrders')"
+                        (click)="toggleNotification('smsOrders')">
+                  <div class="toggle-knob"></div>
+                </button>
+              </div>
+              <div class="notif-item">
+                <div class="notif-info">
+                  <p class="notif-title">Shipping Updates</p>
+                  <p class="notif-desc">SMS when order ships or is delivered</p>
+                </div>
+                <button class="toggle-btn"
+                        [class.on]="getNotificationValue('smsShipping')"
+                        (click)="toggleNotification('smsShipping')">
+                  <div class="toggle-knob"></div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn-primary"
+                    (click)="saveNotifications()" [disabled]="isSaving()">
+              @if (isSaving()) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Saving...
+              } @else {
+                <i class="bi bi-check-lg me-2"></i>Save Preferences
+              }
+            </button>
+          </div>
+        </div>
+      }
+
+    </div>
+  </div>
+
+</div>

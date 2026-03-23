@@ -1,0 +1,268 @@
+<div class="admin-tracking-page" [class.fullscreen-mode]="isFullscreen()">
+
+  <!-- ========== ADMIN VIEW ========== -->
+  @if (currentView() === 'admin') {
+
+    <!-- Page Header — hidden in fullscreen -->
+    @if (!isFullscreen()) {
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Vehicle Tracking</h1>
+          <p class="page-sub">Real-time delivery tracking for all active orders</p>
+        </div>
+        <div class="header-stats">
+          <div class="header-stat">
+            <span class="hs-number">{{ orders().length }}</span>
+            <span class="hs-label">Total Vehicles</span>
+          </div>
+          <div class="header-stat active">
+            <span class="hs-number">{{ orders().filter(o => o.status === 'shipped').length }}</span>
+            <span class="hs-label">Active Now</span>
+          </div>
+          <div class="header-stat delivered">
+            <span class="hs-number">{{ orders().filter(o => o.status === 'delivered').length }}</span>
+            <span class="hs-label">Delivered</span>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Tracking Wrapper -->
+    <div class="tracking-wrapper">
+
+      <!-- LEFT: Sidebar — hidden in fullscreen -->
+      @if (!isFullscreen()) {
+        <div class="vehicles-panel" [class.collapsed]="!sidebarVisible()">
+          <div class="filter-tabs">
+            <button class="filter-tab" [class.active]="filterStatus()==='all'"       (click)="setFilter('all')">All</button>
+            <button class="filter-tab" [class.active]="filterStatus()==='shipped'"   (click)="setFilter('shipped')">Active</button>
+            <button class="filter-tab" [class.active]="filterStatus()==='packed'"    (click)="setFilter('packed')">Packed</button>
+            <button class="filter-tab" [class.active]="filterStatus()==='delivered'" (click)="setFilter('delivered')">Delivered</button>
+          </div>
+
+          <div class="vehicle-list">
+            @for (order of filteredOrders(); track order.orderId) {
+              <div class="vehicle-card"
+                   [class.selected]="selectedOrder()?.orderId === order.orderId"
+                   (click)="selectOrder(order)">
+
+                <div class="vc-top">
+                  <div class="vc-icon"
+                       [style.background]="getStatusBg(order.status)"
+                       [style.color]="getStatusColor(order.status)">
+                    <i class="bi bi-truck-front-fill"></i>
+                  </div>
+                  <div class="vc-info">
+                    <span class="vc-vehicle">{{ order.vehicleNumber }}</span>
+                    <span class="vc-order">{{ order.orderId }}</span>
+                  </div>
+                  <span class="vc-status"
+                        [style.background]="getStatusBg(order.status)"
+                        [style.color]="getStatusColor(order.status)">
+                    {{ order.status }}
+                  </span>
+                </div>
+
+                <div class="vc-details">
+                  <div class="vc-detail"><i class="bi bi-person"></i><span>{{ order.driverName }}</span></div>
+                  <div class="vc-detail"><i class="bi bi-geo-alt"></i><span>{{ order.customerAddress }}</span></div>
+                  <div class="vc-detail"><i class="bi bi-clock"></i><span>ETA: {{ order.estimatedTime }}</span></div>
+                </div>
+
+                <button class="vc-track-btn" (click)="switchToCustomerView(order); $event.stopPropagation()">
+                  <i class="bi bi-person-video3"></i> Customer View
+                </button>
+
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- RIGHT: Map Panel -->
+      <div class="map-panel">
+
+        <!-- Map Toolbar -->
+        <div class="map-toolbar">
+
+          <!-- Sidebar toggle — only in dashboard mode -->
+          @if (!isFullscreen()) {
+            <button class="sidebar-toggle-btn" (click)="toggleSidebar()"
+                    [title]="sidebarVisible() ? 'Hide Panel' : 'Show Panel'">
+              <i class="bi" [ngClass]="sidebarVisible() ? 'bi-arrows-fullscreen' : 'bi-layout-sidebar-inset'"></i>
+            </button>
+          }
+
+          <!-- NEW: Fullscreen toggle button — always visible -->
+          <button class="fullscreen-toggle-btn" (click)="toggleFullscreen()"
+                  [title]="isFullscreen() ? 'Switch to Dashboard' : 'Switch to Fullscreen'">
+            <i class="bi" [ngClass]="isFullscreen() ? 'bi-layout-sidebar-inset' : 'bi-fullscreen'"></i>
+            <span>{{ isFullscreen() ? 'Dashboard View' : 'Fullscreen Map' }}</span>
+          </button>
+
+        </div>
+
+        <!-- Deviation alerts -->
+        @for (alert of getActiveAlerts(); track alert.orderId) {
+          <div class="deviation-alert">
+            <div class="deviation-alert-left">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span>{{ alert.message }}</span>
+            </div>
+            <button class="deviation-dismiss" (click)="dismissAlert(alert.orderId)">
+              <i class="bi bi-x"></i>
+            </button>
+          </div>
+        }
+
+        <!-- Map -->
+        <div class="map-container">
+          <div id="admin-tracking-map"></div>
+
+          <!-- Live badge -->
+          <div class="live-badge"><span class="live-dot"></span> LIVE TRACKING</div>
+
+          <!-- NEW: Floating mini vehicle list — only in fullscreen -->
+          @if (isFullscreen()) {
+            <div class="fullscreen-vehicle-list">
+              <div class="fvl-title">
+                <i class="bi bi-truck-front-fill"></i> Active Vehicles
+              </div>
+              @for (order of orders(); track order.orderId) {
+                <div class="fvl-item" (click)="selectOrder(order)">
+                  <div class="fvl-dot" [style.background]="getStatusColor(order.status)"></div>
+                  <div class="fvl-info">
+                    <span class="fvl-vehicle">{{ order.vehicleNumber }}</span>
+                    <span class="fvl-dest">→ {{ order.customerAddress }}</span>
+                  </div>
+                  <span class="fvl-status" [style.color]="getStatusColor(order.status)">
+                    {{ order.status }}
+                  </span>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Map legend -->
+          <div class="map-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div><span>Warehouse</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div><span>Active Vehicle</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div><span>Destination</span></div>
+          </div>
+        </div>
+
+        <!-- Selected order card — dashboard mode only -->
+        @if (selectedOrder() && !isFullscreen()) {
+          <div class="selected-order-card">
+            <div class="soc-header">
+              <h4>{{ selectedOrder()!.orderId }} — {{ selectedOrder()!.customerName }}</h4>
+              <button class="soc-close" (click)="selectedOrder.set(null)"><i class="bi bi-x"></i></button>
+            </div>
+            <div class="soc-body">
+              <div class="soc-row"><span>Vehicle</span><span>{{ selectedOrder()!.vehicleNumber }}</span></div>
+              <div class="soc-row"><span>Driver</span><span>{{ selectedOrder()!.driverName }}</span></div>
+              <div class="soc-row"><span>Address</span><span>{{ selectedOrder()!.customerAddress }}</span></div>
+              <div class="soc-row"><span>ETA</span><span class="eta-text">{{ selectedOrder()!.estimatedTime }}</span></div>
+              <div class="soc-row">
+                <span>Status</span>
+                <span class="status-text" [style.color]="getStatusColor(selectedOrder()!.status)">
+                  {{ selectedOrder()!.status | titlecase }}
+                </span>
+              </div>
+            </div>
+          </div>
+        }
+
+      </div>
+    </div>
+
+  }
+
+  <!-- ========== CUSTOMER VIEW ========== -->
+  @if (currentView() === 'customer' && customerViewOrder()) {
+
+    <div class="customer-view-header">
+      <div class="cvh-left">
+        <button class="back-to-admin-btn" (click)="switchToAdminView()">
+          <i class="bi bi-arrow-left"></i> Admin View
+        </button>
+        <div class="cvh-info">
+          <h1 class="tracking-title">Track Your Order</h1>
+          <span class="order-badge">{{ customerViewOrder()!.orderId }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="customer-view-container">
+
+      <div class="order-info-bar">
+        <div class="info-item">
+          <i class="bi bi-truck"></i>
+          <div>
+            <span class="info-label">Vehicle</span>
+            <span class="info-value">{{ customerViewOrder()!.vehicleNumber }}</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <i class="bi bi-person-fill"></i>
+          <div>
+            <span class="info-label">Driver</span>
+            <span class="info-value">{{ customerViewOrder()!.driverName }}</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <i class="bi bi-clock"></i>
+          <div>
+            <span class="info-label">ETA</span>
+            <span class="info-value eta">{{ customerViewOrder()!.estimatedTime }}</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <i class="bi bi-geo-alt-fill"></i>
+          <div>
+            <span class="info-label">Delivering To</span>
+            <span class="info-value">{{ customerViewOrder()!.customerAddress }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-wrapper">
+        <div id="customer-view-map"></div>
+        <div class="map-legend">
+          <div class="legend-item"><div class="legend-dot warehouse"></div><span>Warehouse (Start)</span></div>
+          <div class="legend-item"><div class="legend-dot vehicle"></div><span>Delivery Vehicle</span></div>
+          <div class="legend-item"><div class="legend-dot customer"></div><span>Your Address</span></div>
+        </div>
+        @if (customerViewOrder()!.status === 'shipped') {
+          <div class="live-badge"><span class="live-dot"></span> LIVE</div>
+        }
+      </div>
+
+      <div class="status-timeline">
+        <h3 class="timeline-title">Order Status</h3>
+        <div class="timeline-steps">
+          @for (step of customerStatusSteps(); track step.key) {
+            <div class="timeline-step"
+                 [class.completed]="step.completed"
+                 [class.active]="step.active">
+              <div class="step-icon">
+                <i class="bi" [ngClass]="step.icon"></i>
+              </div>
+              <div class="step-info">
+                <span class="step-label">{{ step.label }}</span>
+                <span class="step-time">{{ step.time }}</span>
+              </div>
+              <div class="step-check">
+                @if (step.completed) {
+                  <i class="bi bi-check-lg"></i>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+    </div>
+  }
+
+</div>

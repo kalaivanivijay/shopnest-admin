@@ -1,0 +1,180 @@
+<div class="home-page">
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="hero-container">
+      <div class="hero-content">
+        <span class="hero-badge">🛍️ New Arrivals Available</span>
+        <h1 class="hero-title">
+          Shop Smarter,<br>
+          <span class="hero-highlight">Live Better</span>
+        </h1>
+        <p class="hero-desc">
+          Discover thousands of products at unbeatable prices.
+          Fast delivery, easy returns, and 24/7 support.
+        </p>
+        <div class="hero-actions">
+          <a routerLink="/products" class="btn-shop-now">
+            Shop Now <i class="bi bi-arrow-right"></i>
+          </a>
+          <a href="#categories" class="btn-explore">
+            Explore Categories
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hs-number">50K+</span>
+            <span class="hs-label">Products</span>
+          </div>
+          <div class="hs-divider"></div>
+          <div class="hero-stat">
+            <span class="hs-number">100K+</span>
+            <span class="hs-label">Customers</span>
+          </div>
+          <div class="hs-divider"></div>
+          <div class="hero-stat">
+            <span class="hs-number">4.9★</span>
+            <span class="hs-label">Rating</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card main-card">
+          <div class="hc-icon"><i class="bi bi-bag-check-fill"></i></div>
+          <p class="hc-title">Order Confirmed!</p>
+          <p class="hc-sub">Your order is on the way</p>
+        </div>
+        <div class="hero-card secondary-card">
+          <div class="hc-icon secondary"><i class="bi bi-star-fill"></i></div>
+          <p class="hc-title">Top Rated</p>
+          <p class="hc-sub">4.9/5 from 10K+ reviews</p>
+        </div>
+        <div class="hero-blob"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section">
+    <div class="section-container">
+      <div class="features-grid">
+        @for (f of features; track f.title) {
+          <div class="feature-card">
+            <div class="feature-icon" [style.background]="f.color + '15'" [style.color]="f.color">
+              <i class="bi" [ngClass]="f.icon"></i>
+            </div>
+            <div>
+              <h4 class="feature-title">{{ f.title }}</h4>
+              <p class="feature-desc">{{ f.desc }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="categories-section" id="categories">
+    <div class="section-container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Shop by Category</h2>
+          <p class="section-sub">Find exactly what you're looking for</p>
+        </div>
+        <a routerLink="/products" class="view-all-link">
+          View All <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      <div class="categories-grid">
+        @for (cat of categories; track cat.name) {
+          <a routerLink="/products" class="category-card">
+            <div class="cat-icon" [style.background]="cat.bg" [style.color]="cat.color">
+              <i class="bi" [ngClass]="cat.icon"></i>
+            </div>
+            <h4 class="cat-name">{{ cat.name }}</h4>
+            <p class="cat-count">{{ cat.count }} products</p>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PRODUCTS -->
+  <section class="products-section">
+    <div class="section-container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Featured Products</h2>
+          <p class="section-sub">Handpicked just for you</p>
+        </div>
+        <a routerLink="/products" class="view-all-link">
+          View All <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      <div class="products-grid">
+        @for (product of products; track product.id) {
+          <div class="product-card">
+            <div class="product-image">
+              <div class="product-img-placeholder">
+                <i class="bi bi-box-seam"></i>
+              </div>
+              @if (product.salePrice) {
+                <span class="sale-badge">SALE</span>
+              }
+              <div class="product-overlay">
+                <a [routerLink]="['/products', product.id]" class="quick-view-btn">
+                  Quick View
+                </a>
+              </div>
+            </div>
+            <div class="product-info">
+              <span class="product-category">{{ product.category }}</span>
+              <h4 class="product-name">{{ product.name }}</h4>
+              <div class="product-rating">
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-half"></i>
+                <span>(4.5)</span>
+              </div>
+              <div class="product-price-row">
+                <div class="product-price">
+                  @if (product.salePrice) {
+                    <span class="price-sale">${{ product.salePrice }}</span>
+                    <span class="price-original">${{ product.price }}</span>
+                  } @else {
+                    <span class="price-sale">${{ product.price }}</span>
+                  }
+                </div>
+                <button class="add-cart-btn">
+                  <i class="bi bi-bag-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- BANNER -->
+  <section class="banner-section">
+    <div class="section-container">
+      <div class="promo-banner">
+        <div class="banner-content">
+          <span class="banner-badge">Limited Time Offer</span>
+          <h2 class="banner-title">Get 20% Off Your First Order</h2>
+          <p class="banner-desc">Use code <strong>SHOPNEST20</strong> at checkout</p>
+          <a routerLink="/products" class="banner-btn">
+            Shop Now <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+        <div class="banner-decoration">
+          <i class="bi bi-gift-fill"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>

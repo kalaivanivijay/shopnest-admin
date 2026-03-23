@@ -1,0 +1,328 @@
+// src/app/features/master/master.scss
+
+// ── Page ──────────────────────────────────────────────────────
+.master-page {
+  padding: 24px;
+  min-height: 100vh;
+  background: #f8fafc;
+  font-family: 'Segoe UI', sans-serif;
+  @media (max-width: 768px) { padding: 12px; }
+  @media (max-width: 480px) { padding: 8px; }
+}
+
+// ── Header ────────────────────────────────────────────────────
+.master-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px 28px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  flex-wrap: wrap;
+  gap: 16px;
+  @media (max-width: 768px) { flex-direction: column; align-items: flex-start; padding: 16px; border-radius: 12px; margin-bottom: 16px; }
+  @media (max-width: 480px) { padding: 14px 12px; gap: 12px; }
+}
+.master-title {
+  font-size: 1.5rem; font-weight: 700; color: #1e293b; margin: 0;
+  display: flex; align-items: center; gap: 10px;
+  i { color: #3b82f6; }
+  @media (max-width: 480px) { font-size: 1.2rem; }
+}
+.master-sub { color: #64748b; font-size: 0.85rem; margin: 4px 0 0; }
+.mh-stats { display: flex; gap: 16px; flex-wrap: wrap; @media (max-width: 768px) { gap: 10px; width: 100%; } }
+.mh-stat {
+  text-align: center; background: #f1f5f9; border-radius: 12px; padding: 10px 20px; flex: 1; min-width: 70px;
+  .mhs-num { display: block; font-size: 1.4rem; font-weight: 700; color: #1e293b; }
+  .mhs-lbl { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+  @media (max-width: 768px) { padding: 8px 14px; }
+  @media (max-width: 480px) { padding: 6px 10px; .mhs-num { font-size: 1.1rem; } .mhs-lbl { font-size: 0.68rem; } }
+}
+
+// ── Tabs ──────────────────────────────────────────────────────
+.master-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.m-tab {
+  display: flex; align-items: center; gap: 8px; padding: 10px 20px;
+  border-radius: 10px; border: 2px solid #e2e8f0; background: #fff;
+  color: #64748b; font-weight: 600; font-size: 0.9rem; cursor: pointer;
+  transition: all 0.2s; white-space: nowrap;
+  &:hover  { border-color: #3b82f6; color: #3b82f6; }
+  &.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+  @media (max-width: 768px) { padding: 8px 14px; font-size: 0.82rem; flex: 1; justify-content: center; }
+  @media (max-width: 480px) { padding: 7px 8px; font-size: 0.75rem; gap: 4px; }
+}
+
+// ── Tab content ───────────────────────────────────────────────
+.tab-content {
+  background: #fff; border-radius: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07); overflow: hidden;
+}
+.tab-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 24px; border-bottom: 1px solid #f1f5f9;
+  @media (max-width: 480px) { padding: 12px 14px; }
+}
+.tab-count { color: #64748b; font-size: 0.875rem; }
+.add-btn {
+  display: flex; align-items: center; gap: 6px; padding: 8px 18px;
+  background: #3b82f6; color: #fff; border: none; border-radius: 8px;
+  font-weight: 600; cursor: pointer; font-size: 0.875rem; white-space: nowrap;
+  transition: background 0.2s;
+  &:hover { background: #2563eb; }
+  @media (max-width: 480px) { padding: 7px 12px; font-size: 0.8rem; }
+}
+
+// ══════════════════════════════════════════════════════════════
+// DATA TABLE  — the core fix
+// ══════════════════════════════════════════════════════════════
+.data-table {
+  width: 100%;
+  overflow-x: auto;                 // scroll horizontally on small screens
+  -webkit-overflow-scrolling: touch;
+}
+
+// Base shared styles — NO grid-template-columns here
+.dt-header,
+.dt-row {
+  display: grid;
+  align-items: center;
+  white-space: nowrap;              // never let text wrap onto itself
+}
+
+.dt-header {
+  background: #f8fafc;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+  > span { padding: 10px 14px; overflow: hidden; text-overflow: ellipsis; }
+}
+
+.dt-row {
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.875rem;
+  color: #334155;
+  transition: background 0.15s;
+  &:hover      { background: #f8fafc; }
+  &:last-child { border-bottom: none; }
+  > span {
+    padding: 13px 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;                   // allow flex truncation
+  }
+}
+
+// ── ROUTES  5 columns: Name | Origin | Destination | Waypoints | Actions ────
+// Detected by .dt-header having exactly 5 span children
+.dt-header:has(> span:nth-child(5):last-child),
+.dt-row:has(> span:nth-child(5):last-child) {
+  grid-template-columns:
+    minmax(150px, 2fr)
+    minmax(120px, 1.5fr)
+    minmax(120px, 1.5fr)
+    minmax(100px, 1fr)
+    110px;
+  min-width: 650px;
+}
+
+// ── VEHICLES  6 columns: Vehicle No | Driver | Phone | Type | Status | Actions
+.dt-header:has(> span:nth-child(6):last-child),
+.dt-row:has(> span:nth-child(6):last-child) {
+  grid-template-columns:
+    minmax(140px, 1.5fr)
+    minmax(130px, 1.5fr)
+    minmax(120px, 1.3fr)
+    minmax(80px,  1fr)
+    minmax(110px, 1.2fr)
+    90px;
+  min-width: 720px;
+}
+
+// ── ASSIGNMENTS  8 columns: ID|Route|Vehicle|Customer|ETA|Strict|Status|Actions
+.dt-header:has(> span:nth-child(8):last-child),
+.dt-row:has(> span:nth-child(8):last-child) {
+  grid-template-columns:
+    65px
+    minmax(120px, 1.4fr)
+    minmax(130px, 1.4fr)
+    minmax(130px, 1.4fr)
+    minmax(75px,  0.9fr)
+    minmax(85px,  1fr)
+    minmax(95px,  1fr)
+    80px;
+  min-width: 880px;
+}
+
+// ── Cell helpers ──────────────────────────────────────────────
+.dt-name {
+  font-weight: 600; color: #1e293b;
+  display: flex; align-items: center; gap: 8px;
+  overflow: hidden; text-overflow: ellipsis;
+  i { color: #64748b; flex-shrink: 0; }
+}
+.dt-id { font-size: 0.78rem; font-weight: 600; color: #94a3b8; font-family: monospace; }
+.dt-cell {
+  color: #475569; font-size: 0.85rem;
+  overflow: hidden; text-overflow: ellipsis;
+  small { color: #94a3b8; display: block; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+.dt-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.dt-empty {
+  padding: 48px; text-align: center; color: #94a3b8; white-space: normal;
+  i { font-size: 2rem; display: block; margin-bottom: 8px; }
+  p { margin: 0; font-size: 0.9rem; }
+  @media (max-width: 480px) { padding: 32px 16px; }
+}
+
+// ── Badges & pills ────────────────────────────────────────────
+.route-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.wp-badge  { background: #eff6ff; color: #3b82f6; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.status-pill { display: inline-block; padding: 2px 10px; border-radius: 20px; border: 1.5px solid; font-size: 0.75rem; font-weight: 600; text-transform: capitalize; white-space: nowrap; }
+.type-badge  { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; text-transform: capitalize; background: #f1f5f9; color: #475569; white-space: nowrap; }
+.strict-on   { color: #22c55e; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.strict-off  { color: #94a3b8; font-size: 0.8rem; white-space: nowrap; }
+.route-chip  { display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; i { color: #3b82f6; flex-shrink: 0; } }
+.eta         { color: #f59e0b; font-weight: 600; white-space: nowrap; }
+
+// ── Action buttons ────────────────────────────────────────────
+.act-btn {
+  width: 30px; height: 30px; border-radius: 6px; border: 1.5px solid #e2e8f0;
+  background: #fff; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 0.8rem; flex-shrink: 0; transition: all 0.15s;
+  &.map    { color: #3b82f6; &:hover { background: #eff6ff; border-color: #3b82f6; } }
+  &.edit   { color: #f59e0b; &:hover { background: #fffbeb; border-color: #f59e0b; } }
+  &.delete { color: #ef4444; &:hover { background: #fef2f2; border-color: #ef4444; } }
+  @media (max-width: 480px) { width: 26px; height: 26px; font-size: 0.72rem; }
+}
+
+// ── Modal ─────────────────────────────────────────────────────
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+  backdrop-filter: blur(4px); z-index: 9999;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  @media (max-width: 480px) { padding: 0; align-items: flex-end; }
+}
+.modal-box {
+  background: #fff; border-radius: 20px; width: 100%;
+  max-width: 680px; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  @media (max-width: 768px) { max-width: 100%; max-height: 92vh; border-radius: 16px; }
+  @media (max-width: 480px) { max-height: 95vh; border-radius: 20px 20px 0 0; }
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px; border-bottom: 1px solid #f1f5f9;
+  position: sticky; top: 0; background: #fff; z-index: 1;
+  h3 { margin: 0; font-size: 1.1rem; font-weight: 700; color: #1e293b; }
+  @media (max-width: 480px) { padding: 16px; h3 { font-size: 1rem; } }
+}
+.modal-close {
+  width: 32px; height: 32px; border-radius: 8px; border: none;
+  background: #f1f5f9; color: #64748b; cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  &:hover { background: #e2e8f0; color: #1e293b; }
+}
+.modal-body { padding: 24px; @media (max-width: 480px) { padding: 16px; } }
+.modal-footer {
+  display: flex; justify-content: flex-end; gap: 10px;
+  padding: 16px 24px; border-top: 1px solid #f1f5f9;
+  position: sticky; bottom: 0; background: #fff;
+  @media (max-width: 480px) { padding: 12px 16px; button { flex: 1; justify-content: center; } }
+}
+
+// ── Forms ─────────────────────────────────────────────────────
+.form-group {
+  display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px;
+  label { font-size: 0.8rem; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; }
+  input, select {
+    padding: 10px 12px; border: 1.5px solid #e2e8f0; border-radius: 8px;
+    font-size: 0.875rem; color: #1e293b; background: #fff; outline: none;
+    transition: border-color 0.2s; width: 100%; box-sizing: border-box;
+    &:focus { border-color: #3b82f6; }
+    @media (max-width: 480px) { padding: 9px 10px; font-size: 0.85rem; }
+  }
+  @media (max-width: 480px) { margin-bottom: 12px; }
+}
+.form-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  @media (max-width: 600px) { grid-template-columns: 1fr; gap: 0; }
+}
+.color-row {
+  display: flex; align-items: center; gap: 12px;
+  input[type="color"] { width: 44px; height: 36px; padding: 2px; border-radius: 8px; cursor: pointer; flex-shrink: 0; }
+  span { font-size: 0.85rem; color: #64748b; }
+}
+
+// ── Waypoints ─────────────────────────────────────────────────
+.waypoints-section {
+  margin-top: 4px;
+  label { font-size: 0.8rem; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; display: block; margin-bottom: 8px; }
+  .wp-hint { color: #94a3b8; font-weight: 400; text-transform: none; font-size: 0.75rem; }
+}
+.wp-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.wp-row {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  .wp-index { min-width: 24px; height: 24px; background: #3b82f6; color: #fff; border-radius: 50%; font-size: 0.7rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  input { flex: 1; min-width: 60px; padding: 7px 10px; border: 1.5px solid #e2e8f0; border-radius: 7px; font-size: 0.8rem; box-sizing: border-box; &:focus { border-color: #3b82f6; outline: none; } }
+  .wp-remove { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 1rem; padding: 4px; flex-shrink: 0; &:disabled { color: #cbd5e1; cursor: not-allowed; } }
+}
+.wp-add-row {
+  display: flex; gap: 8px; align-items: center; background: #f8fafc;
+  padding: 10px; border-radius: 10px; border: 1.5px dashed #e2e8f0; flex-wrap: wrap;
+  input { flex: 1; min-width: 70px; padding: 7px 10px; border: 1.5px solid #e2e8f0; border-radius: 7px; font-size: 0.8rem; background: #fff; box-sizing: border-box; &:focus { border-color: #3b82f6; outline: none; } }
+  .wp-add-btn {
+    display: flex; align-items: center; gap: 4px; padding: 7px 14px;
+    background: #3b82f6; color: #fff; border: none; border-radius: 7px;
+    cursor: pointer; font-size: 0.8rem; font-weight: 600; white-space: nowrap; flex-shrink: 0;
+    &:hover { background: #2563eb; }
+    @media (max-width: 480px) { width: 100%; justify-content: center; }
+  }
+}
+
+// ── Strict toggle ─────────────────────────────────────────────
+.strict-toggle { background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 10px; padding: 14px 16px; }
+.toggle-label {
+  display: flex; align-items: flex-start; gap: 12px; cursor: pointer;
+  input[type="checkbox"] { display: none; }
+  input:checked ~ .toggle-track { background: #22c55e; &::after { transform: translateX(18px); } }
+}
+.toggle-track {
+  min-width: 38px; height: 20px; background: #cbd5e1; border-radius: 20px;
+  position: relative; margin-top: 2px; transition: background 0.2s; flex-shrink: 0;
+  &::after { content: ''; position: absolute; width: 16px; height: 16px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: transform 0.2s; }
+}
+.toggle-text {
+  font-size: 0.875rem; font-weight: 600; color: #166534;
+  i { margin-right: 4px; }
+  small { display: block; color: #16a34a; font-weight: 400; font-size: 0.78rem; margin-top: 2px; }
+}
+
+// ── Map modal ─────────────────────────────────────────────────
+.map-modal-body {
+  padding: 0; display: flex; flex-direction: column;
+  #route-preview-map {
+    height: 380px; width: 100%; border-radius: 0;
+    @media (max-width: 768px) { height: 300px; }
+    @media (max-width: 480px) { height: 240px; }
+  }
+}
+.route-wp-legend { padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; border-top: 1px solid #f1f5f9; }
+.wp-legend-item {
+  display: flex; align-items: center; gap: 10px;
+  .wp-num { min-width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 0.7rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .wp-details { display: flex; flex-direction: column; }
+  .wp-lbl     { font-size: 0.85rem; font-weight: 600; color: #1e293b; }
+  .wp-coords  { font-size: 0.75rem; color: #94a3b8; font-family: monospace; }
+}
+
+// ── Buttons ───────────────────────────────────────────────────
+.btn-cancel { padding: 9px 20px; border-radius: 8px; border: 1.5px solid #e2e8f0; background: #fff; color: #64748b; font-weight: 600; cursor: pointer; font-size: 0.875rem; &:hover { background: #f8fafc; } }
+.btn-save   { padding: 9px 24px; border-radius: 8px; border: none; background: #3b82f6; color: #fff; font-weight: 600; cursor: pointer; font-size: 0.875rem; &:hover { background: #2563eb; } }

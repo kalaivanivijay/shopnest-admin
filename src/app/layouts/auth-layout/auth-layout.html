@@ -1,0 +1,94 @@
+<div class="auth-wrapper">
+
+  <!-- Left Side — Branding Panel -->
+  <div class="auth-left d-none d-lg-flex">
+    <div class="auth-left-content">
+
+      <!-- Logo -->
+      <div class="auth-logo mb-5">
+        <div class="logo-icon">
+          <i class="bi bi-shop"></i>
+        </div>
+        <span class="logo-text">ShopNest</span>
+      </div>
+
+      <!-- Headline -->
+      <h1 class="auth-headline">
+        Manage your store <br>
+        <span class="highlight">smarter & faster</span>
+      </h1>
+      <p class="auth-subtext mt-3">
+        A powerful admin panel to manage products, orders,
+        customers and reports — all in one place.
+      </p>
+
+      <!-- Feature List -->
+      <ul class="auth-features mt-5">
+        <li>
+          <span class="feature-icon"><i class="bi bi-check2-circle"></i></span>
+          Real-time sales dashboard
+        </li>
+        <li>
+          <span class="feature-icon"><i class="bi bi-check2-circle"></i></span>
+          Complete product & order management
+        </li>
+        <li>
+          <span class="feature-icon"><i class="bi bi-check2-circle"></i></span>
+          Customer insights & reports
+        </li>
+        <li>
+          <span class="feature-icon"><i class="bi bi-check2-circle"></i></span>
+          Role-based access control
+        </li>
+      </ul>
+
+      <!-- Stats Row -->
+      <div class="auth-stats mt-5">
+        <div class="stat-item">
+          <span class="stat-number">10K+</span>
+          <span class="stat-label">Products</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number">50K+</span>
+          <span class="stat-label">Orders</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number">99.9%</span>
+          <span class="stat-label">Uptime</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Decorative Circles -->
+    <div class="circle circle-1"></div>
+    <div class="circle circle-2"></div>
+    <div class="circle circle-3"></div>
+  </div>
+
+  <!-- Right Side — Auth Form Area -->
+  <div class="auth-right">
+    <div class="auth-right-inner">
+
+      <!-- Mobile Logo -->
+      <div class="mobile-logo d-flex d-lg-none mb-4">
+        <div class="logo-icon-sm">
+          <i class="bi bi-shop"></i>
+        </div>
+        <span class="logo-text-sm">ShopNest Admin</span>
+      </div>
+
+      <!-- Router Outlet — Login form loads here -->
+      <router-outlet></router-outlet>
+
+      <!-- Footer -->
+      <p class="auth-footer mt-4 text-center">
+        © 2024 ShopNest Admin. All rights reserved.
+      </p>
+
+    </div>
+  </div>
+
+</div>

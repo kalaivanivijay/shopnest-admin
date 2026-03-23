@@ -1,0 +1,95 @@
+$sidebar-width: 260px;
+$sidebar-collapsed-width: 70px;
+$transition: 0.3s ease;
+
+.admin-shell {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 998;
+  display: none;
+}
+
+.admin-sidebar {
+  flex-shrink: 0;
+  transition: width $transition;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  width: $sidebar-width;
+  overflow: hidden;        // ← ADD THIS!
+
+  &.collapsed {
+    width: $sidebar-collapsed-width;
+  }
+
+  app-sidebar {
+    display: block;
+    height: 100%;
+  }
+}
+
+.admin-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  height: 100vh;
+}
+
+.admin-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+// Tablet
+@media (max-width: 1024px) and (min-width: 769px) {
+  .admin-sidebar {
+    width: $sidebar-collapsed-width;
+  }
+}
+
+// Mobile
+@media (max-width: 768px) {
+  .admin-shell {
+    display: block;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .sidebar-overlay {
+    display: block;
+  }
+
+  .admin-sidebar {
+    position: fixed !important;
+    left: -280px !important;
+    top: 0 !important;
+    height: 100vh !important;
+    width: 260px !important;
+    z-index: 999 !important;
+    transition: left $transition !important;
+
+    &.mobile-open {
+      left: 0 !important;
+    }
+  }
+
+  .admin-main {
+    width: 100% !important;
+    height: 100vh !important;
+  }
+
+  .admin-content {
+    padding: 1rem !important;
+  }
+}

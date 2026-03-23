@@ -1,0 +1,139 @@
+<div class="login-wrapper">
+
+  <!-- Welcome Text -->
+  <div class="login-header">
+    <h2 class="login-title">Welcome back! 👋</h2>
+    <p class="login-subtitle">Sign in to your ShopNest admin account</p>
+  </div>
+
+  <!-- Demo Credentials Box -->
+  <div class="demo-box">
+    <div class="demo-icon">
+      <i class="bi bi-info-circle-fill"></i>
+    </div>
+    <div class="demo-content">
+      <p class="demo-title">Demo Credentials</p>
+      <p class="demo-cred">
+        <i class="bi bi-envelope-fill"></i>
+        admin&#64;shopnest.com
+      </p>
+      <p class="demo-cred">
+        <i class="bi bi-lock-fill"></i>
+        admin123
+      </p>
+    </div>
+  </div>
+
+  <!-- Login Form -->
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" novalidate>
+
+    <!-- Error Alert -->
+    @if (loginError()) {
+      <div class="alert-error">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        {{ loginError() }}
+      </div>
+    }
+
+    <!-- Email Field -->
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <div class="input-wrapper" [class.error]="email?.invalid && email?.touched"
+                                 [class.success]="email?.valid && email?.touched">
+        <span class="input-icon">
+          <i class="bi bi-envelope"></i>
+        </span>
+        <input
+          type="email"
+          formControlName="email"
+          class="form-input"
+          placeholder="admin@shopnest.com"
+          autocomplete="email">
+        @if (email?.valid && email?.touched) {
+          <span class="input-check">
+            <i class="bi bi-check-circle-fill text-success"></i>
+          </span>
+        }
+      </div>
+      @if (email?.invalid && email?.touched) {
+        <span class="field-error">
+          <i class="bi bi-exclamation-circle"></i>
+          @if (email?.errors?.['required']) { Email is required }
+          @if (email?.errors?.['email']) { Please enter a valid email }
+        </span>
+      }
+    </div>
+
+    <!-- Password Field -->
+    <div class="form-group">
+      <div class="label-row">
+        <label class="form-label">Password</label>
+        <a href="#" class="forgot-link">Forgot password?</a>
+      </div>
+      <div class="input-wrapper" [class.error]="password?.invalid && password?.touched"
+                                 [class.success]="password?.valid && password?.touched">
+        <span class="input-icon">
+          <i class="bi bi-lock"></i>
+        </span>
+        <input
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          class="form-input"
+          placeholder="Enter your password"
+          autocomplete="current-password">
+        <button type="button" class="password-toggle" (click)="togglePassword()">
+          <i class="bi" [ngClass]="showPassword() ? 'bi-eye-slash' : 'bi-eye'"></i>
+        </button>
+      </div>
+      @if (password?.invalid && password?.touched) {
+        <span class="field-error">
+          <i class="bi bi-exclamation-circle"></i>
+          @if (password?.errors?.['required']) { Password is required }
+          @if (password?.errors?.['minlength']) { Password must be at least 6 characters }
+        </span>
+      }
+    </div>
+
+    <!-- Remember Me -->
+    <div class="remember-row">
+      <label class="remember-label" (click)="toggleRememberMe()">
+        <div class="custom-checkbox" [class.checked]="rememberMe()">
+          @if (rememberMe()) {
+            <i class="bi bi-check-lg"></i>
+          }
+        </div>
+        <span>Remember me for 30 days</span>
+      </label>
+    </div>
+
+    <!-- Submit Button -->
+    <button type="submit" class="login-btn" [disabled]="isLoading()">
+      @if (isLoading()) {
+        <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+        Signing in...
+      } @else {
+        <i class="bi bi-box-arrow-in-right me-2"></i>
+        Sign In
+      }
+    </button>
+     <!-- Register Link -->
+<div class="register-link">
+  Don't have an account?
+  <a (click)="goToRegister()">Create Account</a>
+</div>
+
+
+  </form>
+
+  <!-- Divider -->
+  <div class="divider">
+    <span>Secure admin access</span>
+  </div>
+
+  <!-- Security Note -->
+  <div class="security-note">
+    <i class="bi bi-shield-lock-fill"></i>
+    <span>Protected by enterprise-grade security</span>
+  </div>
+
+</div>
